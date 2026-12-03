@@ -10,6 +10,7 @@ authors:
     given-names: Farman
     affiliation: "Department of Computer Science, Bahria University Islamabad Campus, Pakistan"
 repository-code: "https://github.com/muazzammuhammad2003/skin-lesion-leakage-study"
+doi: 10.5281/zenodo.24776408
 license: MIT
 keywords:
   - skin lesion classification
