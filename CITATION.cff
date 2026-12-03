@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+message: "If you use this code, please cite the paper and this software archive."
+title: "Code for: Beyond Model Architecture: The Effects of Data Leakage, Multi-Image Lesion Diagnosis and Cross-Dataset Training on Skin Lesion Classification"
+type: software
+authors:
+  - family-names: Muazzam
+    given-names: Muhammad
+    affiliation: "Department of Computer Science, Bahria University Islamabad Campus, Pakistan"
+  - family-names: Ali
+    given-names: Farman
+    affiliation: "Department of Computer Science, Bahria University Islamabad Campus, Pakistan"
+repository-code: "https://github.com/muazzammuhammad2003/skin-lesion-leakage-study"
+license: MIT
+keywords:
+  - skin lesion classification
+  - data leakage
+  - HAM10000
+  - BCN20000
+  - multi-image diagnosis
