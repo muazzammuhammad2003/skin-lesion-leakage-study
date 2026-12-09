@@ -161,7 +161,7 @@ python scripts/near_duplicate_check.py --ham data/HAM10000 --bcn data/BCN20000 -
 python scripts/dupcheck_sensitivity.py --root .        # reads the candidate pairs above, writes paper_results/near_duplicate_check/analysis/
 ```
 
-The bootstrap uses random seed 20261209, so the outputs reproduce exactly. `make_fig6_paired_comparisons.py` redraws Figure 6; fonts may differ slightly from the manuscript copy.
+The bootstrap uses random seed 20261209, so the outputs reproduce to within 0.0001 (small floating-point differences between machines). `make_fig6_paired_comparisons.py` redraws Figure 6; fonts may differ slightly from the manuscript copy.
 
 Near-duplicate search, main results: 568 candidate pairs; 108 ISIC 2018 photos had a candidate in the training or validation partitions, marking 95 of the 1,222 test lesions (92 of 906 HAM10000-source lesions, 3 of 316 external lesions). Candidates were not checked by eye; diagnosis agreement within pairs was 77% against 44% expected by chance. Without the 95 flagged lesions, no Part B or C arm changed its ISIC 2018 accuracy by more than 0.5 points. The ISIC 2018 ground truth lists 1,512 images; `ISIC_0035068` was not in the image data used, so 1,511 photos were analysed.
 
