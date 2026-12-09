@@ -18,7 +18,7 @@ Reads predictions/part_bc/<arm>/seed<k>/<test>.csv (written by train_multiphoto.
     seeds.csv, final_model_predictions.csv, confusion_final.csv   inputs of scripts/make_figures.py
     analysis_summary.md           all tables as text
 
-Resampling unit: the test lesion (2,000 bootstrap samples); each arm's metric is the mean over its own seeds inside every
+Resampling unit: the test lesion (10,000 bootstrap samples); each arm's metric is the mean over its own seeds inside every
 sample. Holm correction over one family of 36 accuracy comparisons (Tables 13, 15, 17); macro F1 corrected separately.
 """
 import argparse

@@ -34,7 +34,7 @@ scripts/
   train_multiphoto.py  one Part B/C run (arm x seed)
   analyse_part_a.py    Tables 8-10 and the leakage decomposition
   analyse_part_bc.py   Tables 12-19, Supplementary Tables S1-S3
-  make_figures.py      Figures 1-8
+  make_figures.py      Figures 1-5, 7 and 8 (Figure 6: make_fig6_paired_comparisons.py)
   partB_bootstrap_stats.py       Part B/C lesion-level statistics with 10,000 lesion resamples (Tables 12-19, S1-S3)
   make_fig6_paired_comparisons.py  Figure 6, the 36 paired comparisons of Tables 13, 15 and 17
   near_duplicate_check.py        near-duplicate image search, ISIC 2018 test photos against HAM10000 and BCN20000
@@ -126,6 +126,8 @@ python scripts/make_figures.py --out figures \
 ```
 
 Without the two optional files the script redraws the figures from the numbers in the manuscript tables.
+
+Figure 6 is drawn by `python scripts/make_fig6_paired_comparisons.py .` from `paper_results/stats/`.
 
 ## Statistics with 10,000 resamples and near-duplicate check
 

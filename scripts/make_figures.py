@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-make_figures.py - regenerate Figures 1-8 of
+make_figures.py - regenerate Figures 1-5, 7 and 8 of
 "Beyond Model Architecture: The Effects of Data Leakage, Multi-Image Lesion
 Diagnosis and Cross-Dataset Training on Skin Lesion Classification"
 (Muazzam & Ali).
@@ -19,8 +19,8 @@ Where the numbers come from
 ---------------------------
 Every number below is copied from the manuscript's tables, so the figures and
 tables cannot disagree. If you change a table, change it here too.
-  Figure 3  <- Table 8          Figure 6  <- Tables 13, 15 and 17
-  Figure 4  <- Table 10         Figure 7  <- Table 16
+  Figure 3  <- Table 8          Figure 7  <- Table 16
+  Figure 4  <- Table 10
   Figure 5  <- Supplementary Table S1 (mean +/- seed SD), or --seeds
   Figure 8  <- values read from the published Figure 8 (rounded %), checked
                against Table 19 recall, or computed exactly from --predictions
@@ -110,22 +110,6 @@ S1 = {  # (test, arm): (mean, sd)
 ARMS = ["single_one", "single_avg", "multi_avg", "multi_attn"]
 ARM_LABEL = {"single_one": "1 photo", "single_avg": "Avg", "multi_avg": "Avg", "multi_attn": "Attn"}
 ARM_COL = {"single_one": "#CFCBC2", "single_avg": DARK, "multi_avg": "#8FB3E3", "multi_attn": BLUE}
-
-# Figure 6: paired differences (points) [95% CI] - Tables 13, 15, 17
-FIG6_ROWS = [  # label, {test: (diff, lo, hi)}
-    ("All photos vs one photo\n(single-photo model)",
-     {"HAM10000": (0.69, 0.11, 1.29), "BCN20000": (1.41, -0.03, 2.98), "ISIC 2018": (0.10, -0.33, 0.54)}),
-    ("Multi-photo vs single-photo\ntraining (average)",
-     {"HAM10000": (-0.11, -0.62, 0.43), "BCN20000": (0.80, -0.12, 1.77), "ISIC 2018": (0.57, 0.07, 1.08)}),
-    ("Attention vs average\n(multi-photo model)",
-     {"HAM10000": (-0.06, -0.26, 0.15), "BCN20000": (-0.47, -1.06, 0.09), "ISIC 2018": (0.13, -0.10, 0.38)}),
-    ("With vs without\nconsistency loss",
-     {"HAM10000": (-0.23, -0.94, 0.47), "BCN20000": (-0.74, -1.99, 0.52), "ISIC 2018": (0.37, -0.33, 1.06)}),
-    ("With vs without\nphoto dropout",
-     {"HAM10000": (-0.09, -0.98, 0.75), "BCN20000": (-0.88, -2.43, 0.66), "ISIC 2018": (-0.08, -0.94, 0.78)}),
-]
-FIG6_TRAIN = ("HAM+BCN vs HAM-only\ntraining",
-              {"HAM10000": (0.62, -0.40, 1.62), "BCN20000": (15.54, 12.28, 18.88), "ISIC 2018": (2.56, 1.52, 3.60)})
 
 # Table 16: lesion-level accuracy (%) / macro F1, attention read-out
 TABLE16 = {  # train: [(acc, f1) for HAM, BCN, ISIC]
@@ -356,33 +340,6 @@ def figure5(out, fmt, seeds_csv=None):
 
 
 # ==========================================================================
-# Figure 6 - paired differences with 95% CIs
-# ==========================================================================
-def figure6(out, fmt):
-    fig, (ax, ax2) = plt.subplots(1, 2, figsize=(PAGE_W, 3.6), sharey=True,
-                                  gridspec_kw={"width_ratios": [3.2, 1], "wspace": 0.06})
-    rows = FIG6_ROWS + [FIG6_TRAIN]
-    off = {"HAM10000": 0.22, "BCN20000": 0.0, "ISIC 2018": -0.22}  # HAM on top, as in the legend
-    for i, (lab, d) in enumerate(rows):
-        y = len(rows) - 1 - i
-        target = ax2 if (lab, d) == FIG6_TRAIN else ax
-        for t in TESTS:
-            m, lo, hi = d[t]
-            target.plot([lo, hi], [y + off[t]] * 2, color=TEST_COL[t], lw=1.4)
-            target.scatter(m, y + off[t], s=16, color=TEST_COL[t], zorder=3)
-    for a in (ax, ax2):
-        a.axvline(0, color="#777", lw=0.8, zorder=0)
-    ax.set_yticks(range(len(rows))); ax.set_yticklabels([r[0] for r in rows][::-1])
-    ax.set_xlim(-3, 4); ax2.set_xlim(-2, 20)
-    ax.set_xlabel("Difference in lesion accuracy (points)"); ax2.set_xlabel("Difference (points)")
-    ax2.tick_params(axis="y", length=0)
-    ax.legend(handles=[Line2D([], [], color=TEST_COL[t], marker="o", label=t if t == "ISIC 2018" else f"{t} test")
-                       for t in TESTS], loc="lower right")
-    ax.margins(y=0.04)
-    save(fig, out, "figure6_paired_differences", fmt)
-
-
-# ==========================================================================
 # Figure 7 - cross-dataset train/test matrix
 # ==========================================================================
 def figure7(out, fmt):
@@ -463,7 +420,7 @@ def main():
     out = Path(a.out) if a.out else Path(__file__).resolve().parent / "figures"
     out.mkdir(parents=True, exist_ok=True)
     figure1(out, a.format); figure2(out, a.format); figure3(out, a.format); figure4(out, a.format)
-    figure5(out, a.format, a.seeds); figure6(out, a.format); figure7(out, a.format)
+    figure5(out, a.format, a.seeds); figure7(out, a.format)
     figure8(out, a.format, a.predictions)
 
 
