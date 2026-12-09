@@ -1,4 +1,4 @@
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24776408.svg)](https://doi.org/10.5281/zenodo.24776408)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24776408.svg)](https://doi.org/10.5281/zenodo.25023671)
 
 # Beyond Model Architecture: data leakage, multi-image lesion diagnosis and cross-dataset training in skin lesion classification
 
