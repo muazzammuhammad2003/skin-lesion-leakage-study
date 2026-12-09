@@ -111,4 +111,4 @@ TEST_SETS = ('ham', 'bcn', 'isic2018')
 READOUTS = ('one', 'avg', 'att')    # one photo, simple average, attention head
 
 # --------------------------------------------------------------------------- statistics (Section 5)
-STATS = dict(n_boot=2000, boot_seed=0, alpha=0.05, holm_family_size=36)
+STATS = dict(n_boot=10000, boot_seed=20261209, alpha=0.05, holm_family_size=36)

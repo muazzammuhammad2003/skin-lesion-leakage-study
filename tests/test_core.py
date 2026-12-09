@@ -21,8 +21,8 @@ def test_holm_known_values():
 
 
 def test_smallest_possible_holm_p_in_the_paper_family():
-    p = [1 / 2000] + [1.0] * 35                       # 36 comparisons, one with no resample on the other side of zero
-    assert holm(p)[0] == pytest.approx(0.018)
+    p = [2 / 10001] + [1.0] * 35                      # 36 comparisons, one with no resample on the other side of zero
+    assert holm(p)[0] == pytest.approx(36 * 2 / 10001)
 
 
 def test_sign_test_nine_of_nine():

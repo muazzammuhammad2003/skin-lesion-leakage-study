@@ -1,12 +1,12 @@
 """Statistical analysis of Section 5, computed from saved predictions only (no model is retrained).
 
-* Resampling unit: the test lesion. Each of 2,000 bootstrap samples draws test lesions with replacement;
+* Resampling unit: the test lesion. Each of 10,000 bootstrap samples draws test lesions with replacement;
   all photos of a drawn lesion stay together (predictions are already per lesion).
 * Seeds: inside every bootstrap sample each arm's metric is the mean over its own training seeds, so the
   95% CI (2.5th-97.5th percentile) describes test-lesion sampling uncertainty for a seed-averaged model.
 * Paired comparisons: both arms are evaluated on the same resampled lesions; the CI is the percentile interval
-  of the difference. Two-sided p = 2 x the smaller share of differences <= 0 or >= 0; when no resampled
-  difference falls on the other side of zero p is set to 1 / n_boot.
+  of the difference. Two-sided p = 2(r + 1)/(B + 1), where r is the smaller number of resampled differences <= 0 or >= 0,
+  so no p-value is smaller than 2/(B + 1).
 * Multiple testing: Holm correction over one family (36 accuracy comparisons: Tables 13, 15 and 17); macro-F1
   comparisons form their own family.
 * Part A: t-interval and two-sided sign test across models.
@@ -83,8 +83,8 @@ class ArmEval:
 def paired_difference(a, b, name):
     """a, b: ArmEval on the same lesions and the same bootstrap. Returns dict(diff, lo, hi, p) (A minus B)."""
     d = a.boot(name) - b.boot(name)
-    p = 2 * min((d <= 0).mean(), (d >= 0).mean())
-    p = float(min(1.0, max(p, 1.0 / len(d))))
+    B = len(d)
+    p = float(min(1.0, 2 * (min((d <= 0).sum(), (d >= 0).sum()) + 1) / (B + 1)))
     lo, hi = np.percentile(d, [2.5, 97.5])
     return dict(diff=a.point(name) - b.point(name), lo=float(lo), hi=float(hi), p=p)
 

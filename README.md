@@ -114,7 +114,9 @@ python scripts/analyse_part_a.py     # Tables 8-10, across-model t-interval and 
 python scripts/analyse_part_bc.py    # Tables 12-19, S1-S3, Holm over the 36-comparison family, Welch test across seeds
 ```
 
-Statistics follow Section 5: the resampling unit is the test lesion (2,000 bootstrap samples, all photos of a drawn lesion stay together); each arm's metric inside a bootstrap sample is the mean over its own seeds; paired comparisons use the same resampled lesions; Holm correction covers one family of 36 accuracy comparisons (15 in Table 13, 12 in Table 15, 9 in Table 17), with macro F1 corrected separately.
+Statistics follow Section 5: the resampling unit is the test lesion (10,000 bootstrap samples, all photos of a drawn lesion stay together); each arm's metric inside a bootstrap sample is the mean over its own seeds; paired comparisons use the same resampled lesions; Holm correction covers one family of 36 accuracy comparisons (15 in Table 13, 12 in Table 15, 9 in Table 17), with macro F1 corrected separately.
+
+The published Part B/C numbers were computed with `scripts/partB_bootstrap_stats.py` (files in `paper_results/stats/`).
 
 **5. Figures**
 
@@ -142,6 +144,7 @@ Result files:
 | `paper_results/near_duplicate_check/kaggle_output/` | raw output of `near_duplicate_check.py`: candidate pairs, flagged ISIC images, summary |
 | `paper_results/near_duplicate_check/analysis/` | output of `dupcheck_sensitivity.py` |
 | `splits/partB_splits.csv` | Part B/C split file (`src, image_id, lesion, dx, split`) |
+| `splits/ham10000_splits_A2_B.csv` | HAM10000 splits A2 (random, by photo) and B (by lesion), Table 2 (`image_id, lesion_id, dx, splitA2, splitB`) |
 | `docs/fig6_paired_comparisons.png` | Figure 6 |
 
 The scripts read, from a folder `ROOT` (default: the repository root), the saved per-lesion predictions in `paper_results/predictions/` and the ISIC 2018 ground-truth file, which you download yourself:
