@@ -35,6 +35,13 @@ scripts/
   analyse_part_a.py    Tables 8-10 and the leakage decomposition
   analyse_part_bc.py   Tables 12-19, Supplementary Tables S1-S3
   make_figures.py      Figures 1-8
+  partB_bootstrap_stats.py       Part B/C lesion-level statistics with 10,000 lesion resamples (Tables 12-19, S1-S3)
+  make_fig6_paired_comparisons.py  Figure 6, the 36 paired comparisons of Tables 13, 15 and 17
+  near_duplicate_check.py        near-duplicate image search, ISIC 2018 test photos against HAM10000 and BCN20000
+  dupcheck_sensitivity.py        ISIC 2018 results without the lesions flagged by the near-duplicate search
+splits/                split files (partB_splits.csv: Part B/C split of HAM10000 and BCN20000 photos)
+paper_results/         result files of the paper (statistics, near-duplicate check)
+docs/                  architecture figure and Figure 6
 tests/                 unit tests and a synthetic-data generator
 ```
 
@@ -117,6 +124,46 @@ python scripts/make_figures.py --out figures \
 ```
 
 Without the two optional files the script redraws the figures from the numbers in the manuscript tables.
+
+## Statistics with 10,000 resamples and near-duplicate check
+
+| Script | What it does | Paper section |
+|---|---|---|
+| `scripts/partB_bootstrap_stats.py` | Part B/C lesion-level statistics with 10,000 lesion resamples: confidence intervals, paired differences, Holm-adjusted p, per-class metrics, and the six-model naive leaked vs non-leaked comparison | Section 5; Tables 12-19; Supplementary Tables S1-S3 |
+| `scripts/make_fig6_paired_comparisons.py` | Figure 6: all 36 paired comparisons of Tables 13, 15 and 17 | Figure 6 |
+| `scripts/near_duplicate_check.py` | Near-duplicate search of the ISIC 2018 Task 3 test photos against HAM10000 and BCN20000 (pHash <= 8 and dHash <= 10 of 64 bits; horizontal and vertical flips of the ISIC photo included). Runs from the command line or pasted into a Kaggle/Colab cell | Section 3.5 |
+| `scripts/dupcheck_sensitivity.py` | ISIC 2018 accuracy and paired differences without the lesions flagged by the near-duplicate search | Sections 3.5 and 8.2; Supplementary Table S4 |
+
+Result files:
+
+| Folder / file | Content |
+|---|---|
+| `paper_results/stats/` | output of `partB_bootstrap_stats.py` (`partB_bootstrap_CI_per_arm.csv`, `partB_paired_comparisons.csv`, `partB_perclass_metrics.csv`) and the Part A per-seed accuracies it reads (`leakage_per_seed.csv`) |
+| `paper_results/near_duplicate_check/kaggle_output/` | raw output of `near_duplicate_check.py`: candidate pairs, flagged ISIC images, summary |
+| `paper_results/near_duplicate_check/analysis/` | output of `dupcheck_sensitivity.py` |
+| `splits/partB_splits.csv` | Part B/C split file (`src, image_id, lesion, dx, split`) |
+| `docs/fig6_paired_comparisons.png` | Figure 6 |
+
+The scripts read two inputs that you supply in a folder `ROOT` (default: the repository root):
+
+```
+ROOT/
+  preds/{main,base,hamonly,bcnonly,nocons,nodrop}_s{seed}_{ham_test,bcn_test,isic2018}.npz   per-lesion predictions
+  audit/ISIC2018_Task3_Test_GroundTruth.csv     ISIC 2018 Task 3 test ground truth (from the ISIC challenge site)
+```
+
+```bash
+pip install numpy pandas matplotlib imagehash pillow
+python scripts/partB_bootstrap_stats.py ROOT              # writes ROOT/paper_results/stats/*.csv
+python scripts/make_fig6_paired_comparisons.py ROOT       # writes ROOT/docs/fig6_paired_comparisons.png
+python scripts/near_duplicate_check.py --ham data/HAM10000 --bcn data/BCN20000 --isic data/ISIC2018_Task3_Test \
+       --gt data/ISIC2018_Task3_Test/ISIC2018_Task3_Test_GroundTruth.csv     # 10-30 min on CPU; writes paper_results/near_duplicate_check/kaggle_output/
+python scripts/dupcheck_sensitivity.py --root ROOT        # reads the candidate pairs above, writes paper_results/near_duplicate_check/analysis/
+```
+
+The bootstrap uses random seed 20261209, so the outputs reproduce exactly. `make_fig6_paired_comparisons.py` redraws Figure 6; fonts may differ slightly from the manuscript copy.
+
+Near-duplicate search, main results: 568 candidate pairs; 108 ISIC 2018 photos had a candidate in the training or validation partitions, marking 95 of the 1,222 test lesions (92 of 906 HAM10000-source lesions, 3 of 316 external lesions). Candidates were not checked by eye; diagnosis agreement within pairs was 77% against 44% expected by chance. Without the 95 flagged lesions, no Part B or C arm changed its ISIC 2018 accuracy by more than 0.5 points. The ISIC 2018 ground truth lists 1,512 images; `ISIC_0035068` was not in the image data used, so 1,511 photos were analysed.
 
 ## What the code does, in one place
 

@@ -1,11 +1,11 @@
 """
-Near-duplicate check: ISIC 2018 Task 3 test images against HAM10000 and the BCN20000 subset (review comment 3).
+Near-duplicate check: ISIC 2018 Task 3 test images against HAM10000 and the BCN20000 subset.
 
 Run on Kaggle (CPU is enough, about 10-20 minutes) with the image folders you already use for training.
     pip install imagehash          # PIL and numpy are already on Kaggle
-    python near_duplicate_check.py --ham /path/HAM10000_images --bcn /path/BCN20000_images \
+    python scripts/near_duplicate_check.py --ham /path/HAM10000_images --bcn /path/BCN20000_images \
         --isic /path/ISIC2018_Task3_Test_Input --gt ISIC2018_Task3_Test_GroundTruth.csv \
-        --bcn_keep partB_splits.csv --out dup_check
+        --bcn_keep splits/partB_splits.csv --out paper_results/near_duplicate_check/kaggle_output
 
 Method: a 64-bit perceptual hash (pHash) and a 64-bit difference hash (dHash) of each image, computed on a
 grayscale copy, also for the horizontal and vertical flips of the ISIC image. A pair is flagged when both
@@ -16,7 +16,7 @@ Outputs (in --out):
     candidate_pairs.csv   every flagged pair with both distances
     summary.txt           counts by ISIC source group (HAM10000 sources / external) and by training dataset
     flagged_isic_images.txt   ISIC image ids to exclude in a sensitivity re-analysis
-Send these three files back; the re-analysis of ISIC 2018 accuracy without flagged lesions uses the saved predictions.
+scripts/dupcheck_sensitivity.py uses these files to re-analyse ISIC 2018 accuracy without the flagged lesions, from the saved predictions.
 
 In a Kaggle or Colab notebook cell (no command-line arguments there), use instead:
     from near_duplicate_check import main, list_image_folders
@@ -79,7 +79,7 @@ def main(argv=None):
     ap.add_argument('--gt', required=True, help='ISIC2018_Task3_Test_GroundTruth.csv (with image_id and dataset columns)')
     ap.add_argument('--bcn_keep', default=None, help='optional split file listing the BCN20000 images used (column image_id)')
     ap.add_argument('--tp', type=int, default=8); ap.add_argument('--td', type=int, default=10)
-    ap.add_argument('--out', default='dup_check')
+    ap.add_argument('--out', default='paper_results/near_duplicate_check/kaggle_output')
     a = argv if isinstance(argv, argparse.Namespace) else ap.parse_args(argv)
     os.makedirs(a.out, exist_ok=True)
     keep = set(pd.read_csv(a.bcn_keep).image_id) if a.bcn_keep else None
@@ -157,7 +157,7 @@ def run_in_notebook(P=NOTEBOOK_PATHS):
         print('\nFill the missing paths into NOTEBOOK_PATHS at the top of this cell and run it again.')
         return
     a = argparse.Namespace(ham=ham, bcn=bcn, isic=isic, gt=gt, bcn_keep=P.get('bcn_keep'),
-                           tp=8, td=10, out=P.get('out', 'dup_check'))
+                           tp=8, td=10, out=P.get('out', 'paper_results/near_duplicate_check/kaggle_output'))
     main(a)
     print('Done. Download the 3 files in', a.out)
 

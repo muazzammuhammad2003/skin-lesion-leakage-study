@@ -1,9 +1,9 @@
 """
 Figure 6: all 36 paired comparisons of Tables 13, 15 and 17 (lesion-level accuracy differences, 95% CI from
 10,000 lesion resamples; filled points = significant after Holm correction).
-Input : ROOT/stats_10k/partB_paired_comparisons.csv (from revision_stats_10k.py)
-Output: ROOT/figures/fig6_paired_comparisons.png
-Usage : python make_fig6_paired_comparisons.py [ROOT]
+Input : ROOT/paper_results/stats/partB_paired_comparisons.csv (from partB_bootstrap_stats.py)
+Output: ROOT/docs/fig6_paired_comparisons.png
+Usage : python scripts/make_fig6_paired_comparisons.py [ROOT]
 """
 import sys, os
 import numpy as np, pandas as pd, matplotlib
@@ -16,7 +16,7 @@ plt.rcParams.update({'font.size': 8, 'axes.labelsize': 8, 'axes.titlesize': 8, '
                      'legend.fontsize': 7, 'axes.spines.top': False, 'axes.spines.right': False,
                      'xtick.direction': 'out', 'ytick.direction': 'out', 'savefig.dpi': 400, 'savefig.bbox': 'tight',
                      'axes.titlelocation': 'left', 'legend.frameon': False})
-C = pd.read_csv('stats_10k/partB_paired_comparisons.csv')
+C = pd.read_csv('paper_results/stats/partB_paired_comparisons.csv')
 C = C[(C.lesions=='all')&(C.metric=='acc')]
 ROWS_L = [('A. All vs one photo (single-photo model)', 'All vs one photo\n(single-photo model)'),
           ('A. All vs one photo (multi-photo model)', 'All vs one photo\n(multi-photo model)'),
@@ -63,7 +63,7 @@ h += [Line2D([], [], color='#6f6e69', marker='o', mfc='#6f6e69', lw=0, ms=4.5, l
 fig.legend(handles=h, loc='upper left', bbox_to_anchor=(0.01, 0.955), ncol=5, fontsize=7, frameon=False, handletextpad=0.3, columnspacing=1.0)
 fig.suptitle('Only changes in training data survive Holm correction; other differences are small and inconclusive', x=0.01, y=0.995, ha='left', fontsize=9)
 fig.subplots_adjust(top=0.89, bottom=0.07, left=0.27, right=0.98)
-os.makedirs('figures', exist_ok=True)
-fig.savefig('figures/fig6_paired_comparisons.png')
+os.makedirs('docs', exist_ok=True)
+fig.savefig('docs/fig6_paired_comparisons.png')
 plt.close(fig)
-print('wrote figures/fig6_paired_comparisons.png')
+print('wrote docs/fig6_paired_comparisons.png')

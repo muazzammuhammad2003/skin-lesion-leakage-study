@@ -1,11 +1,12 @@
 """
-ISIC 2018 sensitivity analysis without lesions that have a near-duplicate candidate in training (review comment 3).
+ISIC 2018 sensitivity analysis without lesions that have a near-duplicate candidate in training.
 
 Inputs:
     --pairs  candidate_pairs.csv from near_duplicate_check.py
-    --root   folder holding preds/*.npz (per-lesion predictions), audit/partB_splits.csv (Part B/C split file:
-             src, image_id, lesion, dx, split) and audit/ISIC2018_Task3_Test_GroundTruth.csv
-    --out    output folder
+             (default paper_results/near_duplicate_check/kaggle_output/candidate_pairs.csv)
+    --root   folder holding preds/*.npz (per-lesion predictions), audit/ISIC2018_Task3_Test_GroundTruth.csv
+             and splits/partB_splits.csv (Part B/C split file: src, image_id, lesion, dx, split); default: repository root
+    --out    output folder (default paper_results/near_duplicate_check/analysis)
 Outputs:
     dup_check_pairs_annotated.csv          candidate pairs + split, lesion and diagnosis of the matched training photo
     dup_check_per_isic_image.csv           per flagged ISIC photo: number of pairs, distinct training lesions, best distance
@@ -14,19 +15,19 @@ Outputs:
     isic2018_by_source_dupcheck.csv            HAM10000-source vs external lesions, with and without flagged lesions
 A lesion is flagged when any of its photos has a candidate pair with a photo in the training or validation partition.
 Lesion-level bootstrap, B = 10,000, rng seed 20261209; p = 2*min(r_le+1, r_ge+1)/(B+1). Sensitivity analysis: no Holm correction.
-Usage: python dupcheck_sensitivity.py --pairs candidate_pairs.csv --root results --out results/near_duplicate_check/analysis
+Usage: python scripts/dupcheck_sensitivity.py [--pairs PAIRS_CSV] [--root ROOT] [--out OUT_DIR]
 """
 import argparse, os
 import numpy as np, pandas as pd
 
 ap = argparse.ArgumentParser()
-ap.add_argument('--pairs', required=True); ap.add_argument('--root', default='.'); ap.add_argument('--out', default='dupcheck_analysis')
+ap.add_argument('--pairs', default='paper_results/near_duplicate_check/kaggle_output/candidate_pairs.csv'); ap.add_argument('--root', default='.'); ap.add_argument('--out', default='paper_results/near_duplicate_check/analysis')
 a = ap.parse_args(); os.makedirs(a.out, exist_ok=True)
 J = lambda *p: os.path.join(a.root, *p)
 
 # ---- 1. annotate candidate pairs ----
 R = pd.read_csv(a.pairs)
-S = pd.read_csv(J('audit', 'partB_splits.csv'))
+S = pd.read_csv(J('splits', 'partB_splits.csv'))
 GT = pd.read_csv(J('audit', 'ISIC2018_Task3_Test_GroundTruth.csv'))
 tr = S[S.src.isin(['ham', 'bcn'])].set_index('image_id')
 R['train_split'] = R.train_image.map(tr.split); R['train_lesion'] = R.train_image.map(tr.lesion); R['train_dx'] = R.train_image.map(tr.dx)

@@ -1,22 +1,22 @@
 """
-Recompute all Part B/C lesion-level statistics with 10,000 lesion resamples (review comment 8).
+Recompute all Part B/C lesion-level statistics with 10,000 lesion resamples.
 
 Inputs (relative to ROOT):
     preds/{arm}_s{seed}_{ham_test|bcn_test|isic2018}.npz   per-lesion prediction files
     audit/ISIC2018_Task3_Test_GroundTruth.csv              ISIC 2018 Task 3 test ground truth (with 'dataset' source column)
-    stats/leakage_per_seed.csv                             Part A per-seed leaked/non-leaked accuracies (for the 6-model naive comparison)
-Outputs (in ROOT/stats_10k/):
+    paper_results/stats/leakage_per_seed.csv               Part A per-seed leaked/non-leaked accuracies (for the 6-model naive comparison)
+Outputs (in ROOT/paper_results/stats/):
     partB_bootstrap_CI_per_arm.csv, partB_paired_comparisons.csv, partB_perclass_metrics.csv
 Method: lesion-level bootstrap, B = 10,000, rng seed 20261209; two-sided p = 2*min(r_le+1, r_ge+1)/(B+1);
 Holm correction over the 36 accuracy comparisons on all lesions (Tables 13, 15, 17); macro F1 is a separate family.
-Usage: python revision_stats_10k.py [ROOT]
+Usage: python scripts/partB_bootstrap_stats.py [ROOT]
 """
 import sys, os
 ROOT = sys.argv[1] if len(sys.argv) > 1 else '.'
 os.chdir(ROOT)
 import numpy as np, pandas as pd, os, time
 t0 = time.time()
-os.makedirs('stats_10k', exist_ok=True)
+os.makedirs('paper_results/stats', exist_ok=True)
 K = 7; B = 10000; SETS = ['ham_test','bcn_test','isic2018']
 CL = ['akiec','bcc','bkl','df','mel','nv','vasc']
 SEEDS = {'main':[0,1,2,3,4],'base':[0,1,2,3,4],'hamonly':[0,1,2],'bcnonly':[0,1,2],'nocons':[0,1],'nodrop':[0,1]}
@@ -91,7 +91,7 @@ for (s, subname, name), (pa, pf, ba, bf) in cache.items():
     rows.append(dict(test_set=s, lesions=subname, arm=name, seeds=len(ARMS[name][2]), n_lesions=int(SUBS[(s,subname)].sum()),
                      acc=100*pa, acc_lo=100*np.percentile(ba,2.5), acc_hi=100*np.percentile(ba,97.5),
                      f1=pf, f1_lo=np.percentile(bf,2.5), f1_hi=np.percentile(bf,97.5)))
-CI = pd.DataFrame(rows); CI.round(4).to_csv('stats_10k/partB_bootstrap_CI_per_arm.csv', index=False)
+CI = pd.DataFrame(rows); CI.round(4).to_csv('paper_results/stats/partB_bootstrap_CI_per_arm.csv', index=False)
 
 COMP = [('A. All vs one photo (single-photo model)','Average (single-photo model)','One photo (single-photo model)'),
         ('A. All vs one photo (multi-photo model)','Average (multi-photo model)','One photo (multi-photo model)'),
@@ -126,7 +126,7 @@ for met in ('acc','macro_f1'):
     run = 0
     for rank, i in enumerate(o): run = max(run, min(1, ps[i]*(len(ps)-rank))); adj[i] = run
     C.loc[m,'p_holm'] = adj
-C.round(5).to_csv('stats_10k/partB_paired_comparisons.csv', index=False)
+C.round(5).to_csv('paper_results/stats/partB_paired_comparisons.csv', index=False)
 print('smallest possible p:', 2/(B+1), '| Holm floor (36 tests):', round(36*2/(B+1),4))
 pd.set_option('display.width', 250); pd.set_option('display.max_rows', 300)
 show = C[(C.lesions=='all')&(C.metric=='acc')]
@@ -151,7 +151,7 @@ for s in SETS:
                 precision=pt[0,c], prec_lo=np.nanpercentile(bt[0,:,c],2.5), prec_hi=np.nanpercentile(bt[0,:,c],97.5),
                 recall=pt[1,c], rec_lo=np.nanpercentile(bt[1,:,c],2.5), rec_hi=np.nanpercentile(bt[1,:,c],97.5),
                 f1=pt[2,c], f1_lo=np.nanpercentile(bt[2,:,c],2.5), f1_hi=np.nanpercentile(bt[2,:,c],97.5)))
-PC = pd.DataFrame(rows); PC.round(4).to_csv('stats_10k/partB_perclass_metrics.csv', index=False)
+PC = pd.DataFrame(rows); PC.round(4).to_csv('paper_results/stats/partB_perclass_metrics.csv', index=False)
 v = PC[PC.model=='Average (multi-photo model)']
 for s in SETS:
     print(s, '; '.join(f"{r.cls} {r.support_lesions} / {r.recall:.2f} [{r.rec_lo:.2f}, {r.rec_hi:.2f}] / {r.f1:.2f}" for r in v[v.test_set==s].itertuples()))
@@ -172,8 +172,8 @@ print('\nmacro F1 paired (all)')
 for _, r in C[(C.metric=='macro_f1')&(C.lesions=='all')].iterrows():
     print(r.comparison, r.test_set, f"{r['diff']:+.3f} [{r.ci_lo:+.3f}, {r.ci_hi:+.3f}]", round(r.p_boot,4), round(r.p_holm,4) if r.p_holm==r.p_holm else '')
 
-# naive leaked vs non-leaked, six models (comment 4)
-L = pd.read_csv('stats/leakage_per_seed.csv')
+# naive leaked vs non-leaked, six models with per-photo predictions
+L = pd.read_csv('paper_results/stats/leakage_per_seed.csv')
 six = ['resnet50','effb3','effv2s','swin_s','gcaf','panderm224']
 m6 = L[L.model.isin(six)].groupby('model')[['acc_leaked','acc_nonleaked']].mean().mean()*100
 m7 = L.groupby('model')[['acc_leaked','acc_nonleaked']].mean().mean()*100

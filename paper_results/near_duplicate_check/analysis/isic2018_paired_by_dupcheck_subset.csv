@@ -1,0 +1,29 @@
+lesions,comparison,diff,lo,hi,p_boot
+all lesions,Both vs HAM10000 only (attention),2.5586,1.533,3.6279,0.0002
+all lesions,Both vs HAM10000 only (average),2.455,1.3857,3.5679,0.0004
+all lesions,Both vs BCN20000 only (attention),7.9596,6.4374,9.5146,0.0002
+all lesions,Both vs BCN20000 only (average),8.347,6.7758,9.9236,0.0002
+all lesions,Multi- vs single-photo training (average),0.5728,0.0655,1.0966,0.0254
+all lesions,Attention vs single-photo average,0.7038,0.1964,1.2275,0.0066
+all lesions,All photos vs one photo (single-photo model),0.0982,-0.3273,0.5237,0.6723
+"without flagged: all candidates (pHash<=8, dHash<=10)",Both vs HAM10000 only (attention),2.5673,1.4907,3.6794,0.0002
+"without flagged: all candidates (pHash<=8, dHash<=10)",Both vs HAM10000 only (average),2.3839,1.2718,3.5494,0.0002
+"without flagged: all candidates (pHash<=8, dHash<=10)",Both vs BCN20000 only (attention),8.5418,6.9151,10.1922,0.0002
+"without flagged: all candidates (pHash<=8, dHash<=10)",Both vs BCN20000 only (average),8.9204,7.2523,10.5945,0.0002
+"without flagged: all candidates (pHash<=8, dHash<=10)",Multi- vs single-photo training (average),0.4791,-0.0532,1.0115,0.0816
+"without flagged: all candidates (pHash<=8, dHash<=10)",Attention vs single-photo average,0.6921,0.142,1.2422,0.0156
+"without flagged: all candidates (pHash<=8, dHash<=10)",All photos vs one photo (single-photo model),0.1597,-0.2839,0.6034,0.4952
+without flagged: closer candidates (pHash<=6),Both vs HAM10000 only (attention),2.5155,1.4381,3.621,0.0002
+without flagged: closer candidates (pHash<=6),Both vs HAM10000 only (average),2.4084,1.286,3.5477,0.0002
+without flagged: closer candidates (pHash<=6),Both vs BCN20000 only (attention),8.2121,6.6779,9.8026,0.0002
+without flagged: closer candidates (pHash<=6),Both vs BCN20000 only (average),8.6407,7.0446,10.2651,0.0002
+without flagged: closer candidates (pHash<=6),Multi- vs single-photo training (average),0.5753,0.0508,1.0998,0.036
+without flagged: closer candidates (pHash<=6),Attention vs single-photo average,0.7107,0.1692,1.2352,0.0098
+without flagged: closer candidates (pHash<=6),All photos vs one photo (single-photo model),0.1015,-0.3215,0.5584,0.6605
+without flagged: candidates with same diagnosis,Both vs HAM10000 only (attention),2.54,1.4473,3.621,0.0002
+without flagged: candidates with same diagnosis,Both vs HAM10000 only (average),2.4237,1.3019,3.5571,0.0002
+without flagged: candidates with same diagnosis,Both vs BCN20000 only (attention),8.701,7.1024,10.3691,0.0002
+without flagged: candidates with same diagnosis,Both vs BCN20000 only (average),9.1369,7.4978,10.8283,0.0002
+without flagged: candidates with same diagnosis,Multi- vs single-photo training (average),0.5754,0.0349,1.1159,0.0364
+without flagged: candidates with same diagnosis,Attention vs single-photo average,0.7498,0.2092,1.2903,0.0086
+without flagged: candidates with same diagnosis,All photos vs one photo (single-photo model),0.1046,-0.3313,0.5754,0.6699

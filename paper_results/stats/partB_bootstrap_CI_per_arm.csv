@@ -1,0 +1,121 @@
+test_set,lesions,arm,seeds,n_lesions,acc,acc_lo,acc_hi,f1,f1_lo,f1_hi
+ham_test,all,One photo (single-photo model),5,1067,89.1284,87.4414,90.7596,0.8127,0.7709,0.8453
+ham_test,all,Average (single-photo model),5,1067,89.8219,88.1724,91.3969,0.8221,0.7807,0.8541
+ham_test,all,One photo (multi-photo model),5,1067,89.4096,87.7226,90.9845,0.815,0.7728,0.8472
+ham_test,all,Average (multi-photo model),5,1067,89.7095,88.0408,91.3027,0.8193,0.778,0.8506
+ham_test,all,Attention (multi-photo model),5,1067,89.6532,87.985,91.2277,0.8209,0.7797,0.8522
+ham_test,all,"HAM-only, attention",3,1067,89.0347,87.2227,90.7216,0.8163,0.7733,0.8495
+ham_test,all,"BCN-only, attention",3,1067,82.9741,80.9122,85.0047,0.6237,0.5636,0.6693
+ham_test,all,"HAM-only, average",3,1067,88.7535,86.9416,90.4717,0.8134,0.77,0.847
+ham_test,all,"BCN-only, average",3,1067,82.7554,80.6623,84.786,0.6202,0.5601,0.6651
+ham_test,all,"Main seeds 0-1, attention",2,1067,89.6907,87.9569,91.3777,0.826,0.7844,0.8591
+ham_test,all,"Main seeds 0-1, average",2,1067,89.5501,87.7694,91.2371,0.8217,0.7797,0.8546
+ham_test,all,"No consistency, attention",2,1067,89.925,88.1443,91.5651,0.8354,0.7964,0.8663
+ham_test,all,"No consistency, average",2,1067,90.1593,88.4243,91.7526,0.8356,0.7965,0.8667
+ham_test,all,"No photo dropout, attention",2,1067,89.7844,88.0506,91.4246,0.8214,0.7813,0.8538
+ham_test,all,"No photo dropout, average",2,1067,89.6907,87.9569,91.3308,0.8157,0.7749,0.849
+ham_test,multi,One photo (single-photo model),5,294,78.2993,74.0816,82.381,0.817,0.7611,0.8577
+ham_test,multi,Average (single-photo model),5,294,80.8163,76.8027,84.898,0.8357,0.7818,0.877
+ham_test,multi,One photo (multi-photo model),5,294,79.0476,74.966,83.0612,0.8121,0.7468,0.858
+ham_test,multi,Average (multi-photo model),5,294,80.136,75.9864,84.2177,0.8207,0.761,0.8649
+ham_test,multi,Attention (multi-photo model),5,294,79.932,75.7823,83.9473,0.8262,0.7685,0.8687
+ham_test,multi,"HAM-only, attention",3,294,79.0249,74.7166,83.1066,0.8242,0.7583,0.8682
+ham_test,multi,"BCN-only, attention",3,294,74.6032,69.9546,78.9116,0.6615,0.542,0.7376
+ham_test,multi,"HAM-only, average",3,294,78.2313,73.9229,82.4263,0.815,0.7468,0.8621
+ham_test,multi,"BCN-only, average",3,294,74.3764,69.7279,78.7982,0.6634,0.5458,0.7367
+ham_test,multi,"Main seeds 0-1, attention",2,294,79.4218,75.1701,83.6735,0.8232,0.7611,0.8693
+ham_test,multi,"Main seeds 0-1, average",2,294,79.0816,74.6599,83.3333,0.8135,0.7504,0.8617
+ham_test,multi,"No consistency, attention",2,294,81.6326,77.381,85.7143,0.856,0.8015,0.8964
+ham_test,multi,"No consistency, average",2,294,81.9728,77.7211,86.0544,0.8505,0.7936,0.8936
+ham_test,multi,"No photo dropout, attention",2,294,80.6122,76.3606,84.6939,0.8277,0.7679,0.8742
+ham_test,multi,"No photo dropout, average",2,294,80.2721,76.0204,84.3537,0.8148,0.7518,0.8626
+bcn_test,all,One photo (single-photo model),5,679,73.1075,70.0736,76.0825,0.632,0.551,0.6942
+bcn_test,all,Average (single-photo model),5,679,74.5214,71.4875,77.408,0.649,0.5668,0.708
+bcn_test,all,One photo (multi-photo model),5,679,73.078,70.0442,75.9941,0.625,0.5434,0.6874
+bcn_test,all,Average (multi-photo model),5,679,75.3166,72.3417,78.1738,0.6602,0.5745,0.7221
+bcn_test,all,Attention (multi-photo model),5,679,74.8454,71.8999,77.673,0.666,0.5796,0.7253
+bcn_test,all,"HAM-only, attention",3,679,59.3029,55.8665,62.6411,0.4435,0.3845,0.4915
+bcn_test,all,"BCN-only, attention",3,679,73.6377,70.4946,76.6814,0.6144,0.5364,0.6764
+bcn_test,all,"HAM-only, average",3,679,59.5484,56.1119,62.8375,0.4505,0.3856,0.5012
+bcn_test,all,"BCN-only, average",3,679,74.0304,70.9364,76.9759,0.6228,0.5422,0.6854
+bcn_test,all,"Main seeds 0-1, attention",2,679,74.8895,71.7949,77.835,0.659,0.5726,0.7207
+bcn_test,all,"Main seeds 0-1, average",2,679,75.4786,72.3859,78.4242,0.66,0.5731,0.7226
+bcn_test,all,"No consistency, attention",2,679,75.6259,72.6068,78.4978,0.6534,0.5679,0.718
+bcn_test,all,"No consistency, average",2,679,75.0368,71.944,77.9823,0.64,0.5526,0.7061
+bcn_test,all,"No photo dropout, attention",2,679,75.7732,72.754,78.7187,0.6682,0.5816,0.7293
+bcn_test,all,"No photo dropout, average",2,679,74.4477,71.3549,77.4669,0.6402,0.5559,0.7043
+bcn_test,multi,One photo (single-photo model),5,605,72.2314,68.9256,75.405,0.6295,0.5434,0.6908
+bcn_test,multi,Average (single-photo model),5,605,73.8182,70.5455,76.9256,0.6471,0.5609,0.7077
+bcn_test,multi,One photo (multi-photo model),5,605,72.1653,68.7934,75.2736,0.6223,0.5357,0.6847
+bcn_test,multi,Average (multi-photo model),5,605,74.6777,71.438,77.7521,0.6589,0.5686,0.7226
+bcn_test,multi,Attention (multi-photo model),5,605,74.1488,70.9422,77.2231,0.6646,0.5755,0.725
+bcn_test,multi,"HAM-only, attention",3,605,59.5041,55.8678,63.0854,0.4469,0.3845,0.497
+bcn_test,multi,"BCN-only, attention",3,605,73.168,69.8072,76.4187,0.6144,0.5322,0.6766
+bcn_test,multi,"HAM-only, average",3,605,59.7796,56.1433,63.3058,0.455,0.3876,0.5085
+bcn_test,multi,"BCN-only, average",3,605,73.6088,70.1928,76.8595,0.6238,0.5386,0.6864
+bcn_test,multi,"Main seeds 0-1, attention",2,605,74.2975,70.9917,77.5207,0.6585,0.5679,0.7213
+bcn_test,multi,"Main seeds 0-1, average",2,605,74.9587,71.6529,78.1818,0.6596,0.5699,0.7239
+bcn_test,multi,"No consistency, attention",2,605,75.0413,71.7355,78.1818,0.6541,0.5653,0.7188
+bcn_test,multi,"No consistency, average",2,605,74.2975,70.9917,77.5207,0.6392,0.5499,0.7069
+bcn_test,multi,"No photo dropout, attention",2,605,75.2066,71.9008,78.4298,0.6671,0.5775,0.7299
+bcn_test,multi,"No photo dropout, average",2,605,73.8016,70.4132,77.1074,0.6388,0.5518,0.7027
+isic2018,all,One photo (single-photo model),5,1222,90.0818,88.5925,91.5548,0.836,0.805,0.8623
+isic2018,all,Average (single-photo model),5,1222,90.18,88.6907,91.6367,0.8399,0.8094,0.8653
+isic2018,all,One photo (multi-photo model),5,1222,90.3601,88.9034,91.784,0.8406,0.8106,0.866
+isic2018,all,Average (multi-photo model),5,1222,90.7529,89.329,92.1281,0.849,0.8198,0.8738
+isic2018,all,Attention (multi-photo model),5,1222,90.8838,89.4763,92.2586,0.8526,0.8238,0.8771
+isic2018,all,"HAM-only, attention",3,1222,88.3252,86.6885,89.88,0.8083,0.7746,0.8369
+isic2018,all,"BCN-only, attention",3,1222,82.9242,80.9875,84.8336,0.6749,0.6308,0.7138
+isic2018,all,"HAM-only, average",3,1222,88.2979,86.6612,89.8527,0.807,0.7727,0.8359
+isic2018,all,"BCN-only, average",3,1222,82.4059,80.4419,84.3153,0.6682,0.6251,0.7052
+isic2018,all,"Main seeds 0-1, attention",2,1222,90.4665,88.9525,91.9804,0.8454,0.8134,0.8727
+isic2018,all,"Main seeds 0-1, average",2,1222,90.4665,88.9116,91.9394,0.8435,0.8115,0.8711
+isic2018,all,"No consistency, attention",2,1222,90.0982,88.5434,91.6121,0.8361,0.8044,0.8635
+isic2018,all,"No consistency, average",2,1222,90.1391,88.5843,91.653,0.8364,0.8045,0.864
+isic2018,all,"No photo dropout, attention",2,1222,90.5483,88.9935,92.0213,0.8486,0.818,0.875
+isic2018,all,"No photo dropout, average",2,1222,90.3028,88.748,91.7758,0.8449,0.8141,0.8714
+isic2018,multi,One photo (single-photo model),5,226,80.6195,76.1947,85.0442,0.7861,0.6848,0.8483
+isic2018,multi,Average (single-photo model),5,226,81.1504,76.7234,85.4867,0.8103,0.7192,0.8694
+isic2018,multi,One photo (multi-photo model),5,226,81.062,76.6372,85.4867,0.7865,0.6884,0.8493
+isic2018,multi,Average (multi-photo model),5,226,83.1858,78.8496,87.3474,0.8314,0.7576,0.8838
+isic2018,multi,Attention (multi-photo model),5,226,83.0088,78.5841,87.2566,0.8242,0.7425,0.8774
+isic2018,multi,"HAM-only, attention",3,226,77.8761,73.0088,82.5959,0.7626,0.624,0.8325
+isic2018,multi,"BCN-only, attention",3,226,73.3038,68.1416,78.4661,0.6503,0.5169,0.7504
+isic2018,multi,"HAM-only, average",3,226,78.3186,73.4513,83.0383,0.7681,0.6302,0.8385
+isic2018,multi,"BCN-only, average",3,226,73.4513,68.2891,78.6136,0.6444,0.5132,0.7428
+isic2018,multi,"Main seeds 0-1, attention",2,226,82.5221,77.6549,87.1681,0.8308,0.7393,0.8881
+isic2018,multi,"Main seeds 0-1, average",2,226,82.9646,78.3186,87.6106,0.8429,0.7686,0.8945
+isic2018,multi,"No consistency, attention",2,226,82.0796,77.4336,86.7257,0.8073,0.6685,0.8783
+isic2018,multi,"No consistency, average",2,226,82.3009,77.6549,86.7257,0.8091,0.6692,0.8811
+isic2018,multi,"No photo dropout, attention",2,226,83.8496,79.4192,88.2743,0.8449,0.7578,0.8991
+isic2018,multi,"No photo dropout, average",2,226,82.5221,78.0973,86.9469,0.8419,0.7709,0.8908
+isic2018,HAM10000 sources,One photo (single-photo model),5,906,90.9713,89.2936,92.6049,0.8191,0.7684,0.8581
+isic2018,HAM10000 sources,Average (single-photo model),5,906,91.1038,89.4481,92.7373,0.8267,0.7772,0.8647
+isic2018,HAM10000 sources,One photo (multi-photo model),5,906,91.0596,89.3819,92.6932,0.8216,0.7729,0.8603
+isic2018,HAM10000 sources,Average (multi-photo model),5,906,91.5894,89.9779,93.1788,0.8377,0.7906,0.8741
+isic2018,HAM10000 sources,Attention (multi-photo model),5,906,91.6998,90.0883,93.2671,0.8388,0.7923,0.8748
+isic2018,HAM10000 sources,"HAM-only, attention",3,906,90.103,88.337,91.8322,0.7977,0.7446,0.8394
+isic2018,HAM10000 sources,"BCN-only, attention",3,906,85.1729,83.039,87.2333,0.6335,0.5698,0.6878
+isic2018,HAM10000 sources,"HAM-only, average",3,906,90.1398,88.4097,91.8332,0.8005,0.7486,0.8416
+isic2018,HAM10000 sources,"BCN-only, average",3,906,84.8786,82.7447,86.9757,0.631,0.5644,0.6873
+isic2018,HAM10000 sources,"Main seeds 0-1, attention",2,906,91.4459,89.6799,93.1567,0.8463,0.8006,0.8822
+isic2018,HAM10000 sources,"Main seeds 0-1, average",2,906,91.3907,89.6799,93.1015,0.8441,0.7979,0.8801
+isic2018,HAM10000 sources,"No consistency, attention",2,906,91.3355,89.6247,92.9912,0.8323,0.7808,0.8716
+isic2018,HAM10000 sources,"No consistency, average",2,906,91.2804,89.5144,92.9912,0.8295,0.7776,0.8686
+isic2018,HAM10000 sources,"No photo dropout, attention",2,906,91.7219,90.011,93.3775,0.8489,0.8011,0.8853
+isic2018,HAM10000 sources,"No photo dropout, average",2,906,91.3907,89.6799,93.0464,0.846,0.7993,0.8814
+isic2018,external,One photo (single-photo model),5,316,87.5316,84.2405,90.5063,0.8408,0.7758,0.8887
+isic2018,external,Average (single-photo model),5,316,87.5316,84.2405,90.5063,0.8408,0.7758,0.8887
+isic2018,external,One photo (multi-photo model),5,316,88.3544,85.1899,91.2658,0.8539,0.7972,0.898
+isic2018,external,Average (multi-photo model),5,316,88.3544,85.1899,91.2658,0.8539,0.7972,0.898
+isic2018,external,Attention (multi-photo model),5,316,88.5443,85.443,91.3924,0.8623,0.8055,0.9045
+isic2018,external,"HAM-only, attention",3,316,83.2278,79.6414,86.6034,0.7952,0.7294,0.8461
+isic2018,external,"BCN-only, attention",3,316,76.4768,72.0464,80.5907,0.7077,0.607,0.7704
+isic2018,external,"HAM-only, average",3,316,83.0169,79.3249,86.3924,0.786,0.7106,0.8414
+isic2018,external,"BCN-only, average",3,316,75.3164,70.9916,79.5359,0.6921,0.5988,0.7583
+isic2018,external,"Main seeds 0-1, attention",2,316,87.6582,84.3354,90.6646,0.8396,0.7769,0.8916
+isic2018,external,"Main seeds 0-1, average",2,316,87.8164,84.4937,90.981,0.8384,0.776,0.8908
+isic2018,external,"No consistency, attention",2,316,86.5506,82.9114,89.8734,0.8349,0.7719,0.8841
+isic2018,external,"No consistency, average",2,316,86.8671,83.3861,90.0316,0.8292,0.7663,0.8831
+isic2018,external,"No photo dropout, attention",2,316,87.1836,83.8608,90.3481,0.8439,0.7828,0.8912
+isic2018,external,"No photo dropout, average",2,316,87.1836,83.8608,90.3481,0.8438,0.7815,0.8917

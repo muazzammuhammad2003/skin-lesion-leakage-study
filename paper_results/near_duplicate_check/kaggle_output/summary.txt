@@ -1,0 +1,6 @@
+thresholds: pHash <= 8, dHash <= 10 (64-bit), flips of ISIC image included
+ISIC 2018 images hashed: 1511; flagged ISIC images: 118
+  HAM10000 sources: 113 of 1196 flagged
+  external: 5 of 316 flagged
+  pairs with HAM10000: 565
+  pairs with BCN20000: 3
