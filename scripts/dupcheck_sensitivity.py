@@ -4,7 +4,7 @@ ISIC 2018 sensitivity analysis without lesions that have a near-duplicate candid
 Inputs:
     --pairs  candidate_pairs.csv from near_duplicate_check.py
              (default paper_results/near_duplicate_check/kaggle_output/candidate_pairs.csv)
-    --root   folder holding preds/*.npz (per-lesion predictions), audit/ISIC2018_Task3_Test_GroundTruth.csv
+    --root   folder holding paper_results/predictions/*.npz (per-lesion predictions), audit/ISIC2018_Task3_Test_GroundTruth.csv
              and splits/partB_splits.csv (Part B/C split file: src, image_id, lesion, dx, split); default: repository root
     --out    output folder (default paper_results/near_duplicate_check/analysis)
 Outputs:
@@ -45,7 +45,7 @@ SEEDS = {'main': [0,1,2,3,4], 'base': [0,1,2,3,4], 'hamonly': [0,1,2], 'bcnonly'
 D = {}
 for r, seeds in SEEDS.items():
     for sd in seeds:
-        z = np.load(J('preds', f'{r}_s{sd}_{s}.npz')); keys, y = z['keys'], z['y']
+        z = np.load(J('paper_results', 'predictions', f'{r}_s{sd}_{s}.npz')); keys, y = z['keys'], z['y']
         for k, kk in {'first': 'P_first', 'avg': 'P_avg', 'attn': 'P_attn'}.items(): D[(r, sd, k)] = z[kk].argmax(1)
 lesion_of_img = dict(zip(GT.image_id, 'isic_' + GT.lesion_id))
 seen = R[R.train_split.isin(['train', 'val'])]

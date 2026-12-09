@@ -2,7 +2,7 @@
 Recompute all Part B/C lesion-level statistics with 10,000 lesion resamples.
 
 Inputs (relative to ROOT):
-    preds/{arm}_s{seed}_{ham_test|bcn_test|isic2018}.npz   per-lesion prediction files
+    paper_results/predictions/{arm}_s{seed}_{ham_test|bcn_test|isic2018}.npz   per-lesion prediction files
     audit/ISIC2018_Task3_Test_GroundTruth.csv              ISIC 2018 Task 3 test ground truth (with 'dataset' source column)
     paper_results/stats/leakage_per_seed.csv               Part A per-seed leaked/non-leaked accuracies (for the 6-model naive comparison)
 Outputs (in ROOT/paper_results/stats/):
@@ -26,7 +26,7 @@ for s in SETS:
     ref = None
     for r, seeds in SEEDS.items():
         for sd in seeds:
-            z = np.load(f'preds/{r}_s{sd}_{s}.npz', allow_pickle=True)
+            z = np.load(f'paper_results/predictions/{r}_s{sd}_{s}.npz', allow_pickle=True)
             if ref is None: ref = (z['keys'], z['y'], z['n_photos'])
             assert (z['keys'] == ref[0]).all() and (z['y'] == ref[1]).all()
             for k, key in RK.items(): D[(s, r, sd, k)] = z[key].argmax(1)

@@ -144,21 +144,21 @@ Result files:
 | `splits/partB_splits.csv` | Part B/C split file (`src, image_id, lesion, dx, split`) |
 | `docs/fig6_paired_comparisons.png` | Figure 6 |
 
-The scripts read two inputs that you supply in a folder `ROOT` (default: the repository root):
+The scripts read, from a folder `ROOT` (default: the repository root), the saved per-lesion predictions in `paper_results/predictions/` and the ISIC 2018 ground-truth file, which you download yourself:
 
 ```
 ROOT/
-  preds/{main,base,hamonly,bcnonly,nocons,nodrop}_s{seed}_{ham_test,bcn_test,isic2018}.npz   per-lesion predictions
+  paper_results/predictions/{main,base,hamonly,bcnonly,nocons,nodrop}_s{seed}_{ham_test,bcn_test,isic2018}.npz   per-lesion predictions (saved with the paper)
   audit/ISIC2018_Task3_Test_GroundTruth.csv     ISIC 2018 Task 3 test ground truth (from the ISIC challenge site)
 ```
 
 ```bash
 pip install numpy pandas matplotlib imagehash pillow
-python scripts/partB_bootstrap_stats.py ROOT              # writes ROOT/paper_results/stats/*.csv
-python scripts/make_fig6_paired_comparisons.py ROOT       # writes ROOT/docs/fig6_paired_comparisons.png
+python scripts/partB_bootstrap_stats.py .                 # writes ROOT/paper_results/stats/*.csv
+python scripts/make_fig6_paired_comparisons.py .       # writes ROOT/docs/fig6_paired_comparisons.png
 python scripts/near_duplicate_check.py --ham data/HAM10000 --bcn data/BCN20000 --isic data/ISIC2018_Task3_Test \
        --gt data/ISIC2018_Task3_Test/ISIC2018_Task3_Test_GroundTruth.csv     # 10-30 min on CPU; writes paper_results/near_duplicate_check/kaggle_output/
-python scripts/dupcheck_sensitivity.py --root ROOT        # reads the candidate pairs above, writes paper_results/near_duplicate_check/analysis/
+python scripts/dupcheck_sensitivity.py --root .        # reads the candidate pairs above, writes paper_results/near_duplicate_check/analysis/
 ```
 
 The bootstrap uses random seed 20261209, so the outputs reproduce exactly. `make_fig6_paired_comparisons.py` redraws Figure 6; fonts may differ slightly from the manuscript copy.
@@ -192,7 +192,7 @@ These are implementation choices, marked `UNSPECIFIED` in `skinlesion/config.py`
 
 ## Testing
 
-`python -m pytest tests -q` checks the statistics (Holm, sign test, Welch, bootstrap metrics against scikit-learn), the loss, the lesion sampler and the A2 split sizes of Table 2. `tests/make_synthetic_data.py` writes tiny random-image stand-ins for the three datasets; with `SKINLESION_STRICT_SPLITS=0` every script runs end to end on them (small backbone, `--no-pretrained --img-size 64 --epochs 2`). Numbers from synthetic data mean nothing. The code has not been run on the real datasets in this repository's history; the first run should check the printed counts against Tables 1, 2 and 4.
+`python -m pytest tests -q` checks the statistics (Holm, sign test, Welch, bootstrap metrics against scikit-learn), the loss, the lesion sampler and the A2 split sizes of Table 2. `tests/make_synthetic_data.py` writes tiny random-image stand-ins for the three datasets; with `SKINLESION_STRICT_SPLITS=0` every script runs end to end on them (small backbone, `--no-pretrained --img-size 64 --epochs 2`). Numbers from synthetic data mean nothing. The results in the paper were produced with the Kaggle/Colab scripts in `original_runs/`, which are kept as they were run. The code in `skinlesion/` and `scripts/` is a cleaned version of the same methods (same splits, recipe and statistics); it is tested on synthetic data but has not yet been re-run end-to-end on the real datasets. The statistics in `paper_results/` can be reproduced exactly from the saved predictions with `scripts/partB_bootstrap_stats.py`.
 
 ## Citation and licences
 
