@@ -1,0 +1,21 @@
+arm,seed,train_on,training_photos,training_lesions,checkpoint_rule,epochs_run,best_epoch,steps_per_epoch,photos_per_epoch,steps_to_best,steps_run,minutes
+Single-photo model,0,ham+bcn,19217,8731,"validation macro F1, simple average",20,18,546.0,8731.0,9828,10920,121.9
+Single-photo model,1,ham+bcn,19217,8731,"validation macro F1, simple average",20,20,546.0,8731.0,10920,10920,121.9
+Single-photo model,2,ham+bcn,19217,8731,"validation macro F1, simple average",18,13,546.0,8731.0,7098,9828,113.9
+Single-photo model,3,ham+bcn,19217,8731,"validation macro F1, simple average",17,12,546.0,8731.0,6552,9282,107.7
+Single-photo model,4,ham+bcn,19217,8731,"validation macro F1, simple average",18,13,546.0,8731.0,7098,9828,108.4
+BCN20000 only,0,bcn,12068,3395,"validation macro F1, attention",13,8,421.076923,6433.846154,3375,5474,63.3
+BCN20000 only,1,bcn,12068,3395,"validation macro F1, attention",17,12,421.058824,6440.823529,5052,7158,83.0
+BCN20000 only,2,bcn,12068,3395,"validation macro F1, attention",18,13,420.944444,6436.055556,5471,7577,83.4
+HAM10000 only,0,ham,7149,5336,"validation macro F1, attention",20,15,413.85,6522.75,6216,8277,91.3
+HAM10000 only,1,ham,7149,5336,"validation macro F1, attention",13,8,412.538462,6504.230769,3293,5363,59.5
+HAM10000 only,2,ham,7149,5336,"validation macro F1, attention",19,14,412.421053,6509.052632,5775,7836,81.7
+Multi-photo model (main),0,ham+bcn,19217,8731,"validation macro F1, attention",15,10,857.933333,13295.866667,8575,12869,131.7
+Multi-photo model (main),1,ham+bcn,19217,8731,"validation macro F1, attention",20,15,856.45,13282.0,12850,17129,175.4
+Multi-photo model (main),2,ham+bcn,19217,8731,"validation macro F1, attention",18,13,854.5,13255.333333,11104,15381,162.9
+Multi-photo model (main),3,ham+bcn,19217,8731,"validation macro F1, attention",18,13,853.777778,13247.333333,11103,15368,162.9
+Multi-photo model (main),4,ham+bcn,19217,8731,"validation macro F1, attention",19,14,856.368421,13281.368421,11980,16271,178.3
+No consistency loss,0,ham+bcn,19217,8731,"validation macro F1, attention",18,13,857.333333,13290.055556,11163,15432,171.9
+No consistency loss,1,ham+bcn,19217,8731,"validation macro F1, attention",15,10,856.666667,13284.866667,8559,12850,143.2
+No photo dropout,0,ham+bcn,19217,8731,"validation macro F1, attention",18,13,1178.333333,17875.333333,15350,21210,220.2
+No photo dropout,1,ham+bcn,19217,8731,"validation macro F1, attention",17,12,1175.058824,17821.117647,14088,19976,204.9

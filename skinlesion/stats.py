@@ -1,27 +1,24 @@
-"""Statistical analysis of Section 5, computed from saved predictions only (no model is retrained).
+"""Statistics for saved lesion-level predictions (Section 3.6): a small library with the same rules as the analysis scripts.
 
-* Resampling unit: the test lesion. Each of 10,000 bootstrap samples draws test lesions with replacement;
-  all photos of a drawn lesion stay together (predictions are already per lesion).
-* Seeds: inside every bootstrap sample each arm's metric is the mean over its own training seeds, so the
-  95% CI (2.5th-97.5th percentile) describes test-lesion sampling uncertainty for a seed-averaged model.
-* Paired comparisons: both arms are evaluated on the same resampled lesions; the CI is the percentile interval
-  of the difference. Two-sided p = 2(r + 1)/(B + 1), where r is the smaller number of resampled differences <= 0 or >= 0,
-  so no p-value is smaller than 2/(B + 1).
-* Multiple testing: Holm correction over one family (36 accuracy comparisons: Tables 13, 15 and 17); macro-F1
-  comparisons form their own family.
-* Part A: t-interval and two-sided sign test across models.
+The published tables come from scripts/partB_bootstrap_stats.py and the other analysis scripts; tests/test_core.py checks
+that this independent implementation gives the same numbers.
+
+* Resampling unit: the test lesion. Each of 10,000 bootstrap samples draws test lesions with replacement.
+* Seeds: inside every bootstrap sample the metric of an arm is the mean over its training seeds.
+* Paired comparisons: both arms are evaluated on the same resampled lesions; percentile interval of the difference;
+  two-sided p = 2(r + 1)/(B + 1), where r is the smaller number of resampled differences <= 0 or >= 0.
+* Multiple testing: Holm correction over one family (39 accuracy comparisons; the 39 macro-F1 comparisons separately).
 """
 import numpy as np
-from scipy import stats as sps
 
-from .config import N_CLASSES, STATS
+from .config import N_CLASSES
 
 
 # ----------------------------------------------------------------------------- bootstrap over lesions
 class LesionBootstrap:
     """Bootstrap counts for ``n`` lesions: counts[b, i] = how often lesion i is drawn in sample b."""
 
-    def __init__(self, n, n_boot=STATS['n_boot'], seed=STATS['boot_seed']):
+    def __init__(self, n, n_boot=10000, seed=20261209):
         rng = np.random.default_rng(seed)
         idx = rng.integers(0, n, size=(n_boot, n))
         self.counts = np.stack([np.bincount(r, minlength=n) for r in idx]).astype(np.float32)
@@ -39,7 +36,7 @@ def _conf(counts, pred, y, C=N_CLASSES):
     return np.stack(out)
 
 
-def _metric(conf, name, present=None):
+def _metric(conf, name):
     """conf: ... x C x C. Names: acc, macro_f1, recall_<c>, precision_<c>, f1_<c> (c = class index)."""
     tp = np.einsum('...ii->...i', conf)
     support, predicted = conf.sum(-1), conf.sum(-2)
@@ -49,9 +46,8 @@ def _metric(conf, name, present=None):
         f1 = np.where(support + predicted > 0, 2 * tp / (support + predicted), np.nan)
         rec = np.where(support > 0, tp / support, np.nan)
         prec = np.where(predicted > 0, tp / predicted, np.nan)
-    if name == 'macro_f1':                       # classes present in the full test set; classes absent from a resample are skipped
-        f1 = f1[..., present] if present is not None else f1
-        return np.nanmean(f1, -1)
+    if name == 'macro_f1':                       # classes with no lesion in the (re)sample are skipped
+        return np.nanmean(np.where(support > 0, f1, np.nan), -1)
     kind, c = name.split('_')
     return {'recall': rec, 'precision': prec, 'f1': f1}[kind][..., int(c)]
 
@@ -63,18 +59,17 @@ class ArmEval:
         """pred: S x L predicted classes (one row per seed); y: L labels; bs: LesionBootstrap over the same L lesions."""
         pred = np.atleast_2d(pred)
         self.n_seeds, self.y = pred.shape[0], y
-        self.present = np.bincount(y, minlength=C) > 0
         self.conf_pt = _conf(np.ones((1, len(y)), np.float32), pred, y, C)[:, 0]        # S x C x C
         self.conf_bs = _conf(bs.counts, pred, y, C)                                       # S x B x C x C
 
     def point(self, name):
-        return float(np.nanmean(_metric(self.conf_pt, name, self.present)))              # mean over seeds
+        return float(np.nanmean(_metric(self.conf_pt, name)))              # mean over seeds
 
     def boot(self, name):
-        return np.nanmean(_metric(self.conf_bs, name, self.present), axis=0)             # B (mean over seeds)
+        return np.nanmean(_metric(self.conf_bs, name), axis=0)             # B (mean over seeds)
 
     def per_seed(self, name):
-        return _metric(self.conf_pt, name, self.present)                                  # S
+        return _metric(self.conf_pt, name)                                  # S
 
     def ci(self, name):
         return tuple(np.nanpercentile(self.boot(name), [2.5, 97.5]))
@@ -100,28 +95,3 @@ def holm(pvals):
         run = max(run, min(1.0, (m - rank) * p[i]))
         adj[i] = run
     return adj
-
-
-# ----------------------------------------------------------------------------- seed-level and across-model tests
-def welch_from_summary(m1, s1, n1, m2, s2, n2, alpha=0.05):
-    """Welch t-test from seed means and SDs (Section 8.1). Returns difference, CI and two-sided p."""
-    v1, v2 = s1 ** 2 / n1, s2 ** 2 / n2
-    se = np.sqrt(v1 + v2)
-    df = (v1 + v2) ** 2 / (v1 ** 2 / (n1 - 1) + v2 ** 2 / (n2 - 1))
-    t = (m1 - m2) / se
-    tcrit = sps.t.ppf(1 - alpha / 2, df)
-    return dict(diff=m1 - m2, lo=m1 - m2 - tcrit * se, hi=m1 - m2 + tcrit * se, df=df,
-                p=float(2 * sps.t.sf(abs(t), df)))
-
-
-def across_models(diffs, alpha=0.05):
-    """Part A: mean, SD, t-interval (models as units) and two-sided sign test of the per-model differences."""
-    d = np.asarray(diffs, float)
-    n = len(d)
-    mean, sd = d.mean(), d.std(ddof=1)
-    h = sps.t.ppf(1 - alpha / 2, n - 1) * sd / np.sqrt(n)
-    pos = int((d > 0).sum())
-    nonzero = int((d != 0).sum())
-    return dict(n=n, mean=mean, sd=sd, lo=mean - h, hi=mean + h, n_positive=pos,
-                sign_p=float(sps.binomtest(pos, nonzero, 0.5).pvalue) if nonzero else 1.0,
-                smallest=d.min(), largest=d.max())

@@ -1,8 +1,8 @@
 """Datasets, splits, image cache and samplers.
 
-HAM10000 gets two splits of the same 10,015 photos (Section 3.3): A2 (random, by photo) and
+HAM10000 gets two splits of the same 10,015 photos (Section 2.3): A2 (random, by photo) and
 B (by lesion). BCN20000 is mapped to the seven HAM10000 classes (Table 3) and split by lesion
-with the procedure of split B (Section 3.4). The ISIC 2018 Task 3 test set is used for testing only.
+with the procedure of split B (Section 2.4). The ISIC 2018 Task 3 test set is used for testing only.
 """
 import glob
 import os
@@ -16,10 +16,10 @@ import torch
 import torchvision.transforms as T
 from PIL import Image
 from sklearn.model_selection import StratifiedGroupKFold, train_test_split
-from torch.utils.data import DataLoader, Dataset
+from torch.utils.data import DataLoader, Dataset, WeightedRandomSampler
 
-from .config import (AGE_MEDIAN, AUG, BCN_EXPECTED, BCN_LABEL_MAP, BCN_LESION_SPLIT, CLASSES, CLASS_INDEX,
-                     HAM_SITE, IMG_SIZE, ISIC2018_EXPECTED, META_COLS, SPLIT_A2, SPLIT_B)
+from .config import (AUG, BCN_EXPECTED, BCN_LESION_SPLIT, CLASSES, CLASS_INDEX, IMG_SIZE, ISIC2018_EXPECTED,
+                     SPLIT_A2, SPLIT_B)
 
 IMAGE_EXT = ('.jpg', '.jpeg', '.png')
 # The split sizes of Table 2 are asserted for the real HAM10000. Set SKINLESION_STRICT_SPLITS=0 only to run the
@@ -52,26 +52,29 @@ def _first_col(df, candidates):
     return None
 
 
-# ----------------------------------------------------------------------------- metadata (Table 5)
-def add_site(d):
-    d = d.copy()
-    if 'site' not in d.columns:
-        d['site'] = d['localization'].map(HAM_SITE) if 'localization' in d.columns else np.nan
-    d['site'] = d['site'].fillna('unknown')
-    return d
+# ----------------------------------------------------------------------------- metadata (Table S1)
+class MetaEncoder:
+    """Sex and body site (raw `localization` values) one-hot, age / 100 with median imputation, age-missing flag.
 
+    The columns and the median age come from HAM10000; other tables are encoded with the same columns. The diagnosis
+    type (dx_type) is never used.
+    """
 
-def encode_meta(d):
-    """Sex and body site one-hot ('unknown' when missing), age / 100 (median imputed), age-missing flag."""
-    d = add_site(d)
-    for c in ('sex', 'age'):
-        if c not in d.columns:
-            d[c] = np.nan
-    m = pd.get_dummies(d[['sex', 'site']].fillna('unknown'), dtype=float)
-    m = m.reindex(columns=META_COLS, fill_value=0.0)
-    m['age'] = d['age'].fillna(AGE_MEDIAN) / 100.0
-    m['age_missing'] = d['age'].isna().astype(float)
-    return m.values.astype(np.float32)
+    def __init__(self, ham):
+        self.columns = list(pd.get_dummies(ham[['sex', 'localization']].fillna('unknown'), dtype=float).columns)
+        self.age_median = float(ham['age'].median())
+        self.dim = len(self.columns) + 2
+
+    def __call__(self, table):
+        d = table.copy()
+        for c in ('sex', 'localization', 'age'):
+            if c not in d.columns:
+                d[c] = np.nan
+        m = pd.get_dummies(d[['sex', 'localization']].astype(object).fillna('unknown'), dtype=float)
+        m = m.reindex(columns=self.columns, fill_value=0.0)
+        m['age'] = d['age'].astype(float).fillna(self.age_median) / 100.0
+        m['age_missing'] = d['age'].isna().astype(float)
+        return m.values.astype(np.float32)
 
 
 # ----------------------------------------------------------------------------- HAM10000
@@ -82,7 +85,6 @@ def load_ham10000(ham_dir):
     ham['path'] = ham['image_id'].map(paths)
     if ham['path'].isna().any():
         raise FileNotFoundError(f"{ham['path'].isna().sum()} HAM10000 images not found under {ham_dir}")
-    ham = add_site(ham)
     ham['source'] = 'ham'
     ham['split_a2'] = split_a2(ham)
     ham['split_b'] = split_b(ham)
@@ -122,47 +124,54 @@ def split_b(ham):
 
 
 # ----------------------------------------------------------------------------- BCN20000
-def load_bcn20000(bcn_dir, csv_path=None, diag_col=None, verbose=True):
+def bcn_class(diagnosis_1, diagnosis_2='', diagnosis_3=''):
+    """HAM10000 class of a BCN20000 photo from the three diagnosis fields of the ISIC Archive table (Table 3).
+
+    None = photo not used (no label, melanoma metastasis, scar). Squamous cell carcinoma -> akiec is approximate.
+    """
+    if pd.isna(diagnosis_1):
+        return None
+    d2, d3 = str(diagnosis_2).lower(), str(diagnosis_3).lower()
+    if 'vascular' in d2:
+        return 'vasc'
+    if d3.startswith('nevus'):
+        return 'nv'
+    if 'melanoma metastasis' in d3:
+        return None
+    if d3.startswith('melanoma'):
+        return 'mel'
+    if 'basal cell' in d3:
+        return 'bcc'
+    if 'seborrheic' in d3 or 'solar lentigo' in d3:
+        return 'bkl'
+    if 'actinic' in d3 or 'squamous' in d3:
+        return 'akiec'
+    if 'dermatofibroma' in d3:
+        return 'df'
+    return None
+
+
+def load_bcn20000(bcn_dir, csv_path=None, verbose=True):
     """BCN20000 mapped to the seven HAM10000 classes (Table 3) and split by lesion.
 
-    ``csv_path`` is the metadata table with an image id, a lesion id and a diagnosis column
-    (the ISIC-archive export of BCN20000). Photos with no label, melanoma metastasis and scar
-    are removed.
+    ``csv_path`` is the ISIC Archive metadata table of the collection with the columns isic_id, lesion_id,
+    diagnosis_1, diagnosis_2 and diagnosis_3 (default: the first csv under ``bcn_dir``).
     """
-    csv_path = csv_path or find_file(bcn_dir, '*.csv')
-    raw = pd.read_csv(csv_path)
-    id_col = _first_col(raw, ['isic_id', 'image_id', 'image', 'bcn_filename', 'filename'])
-    les_col = _first_col(raw, ['lesion_id', 'lesion', 'bcn_lesion_id'])
-    if id_col is None or les_col is None:
-        raise ValueError(f'{csv_path} needs an image-id and a lesion-id column; found {list(raw.columns)}')
-    dcols = [diag_col] if diag_col else ['diagnosis', 'dx', 'diagnosis_3', 'diagnosis_2', 'diagnosis_1']
-    best, best_frac = None, 0.0
-    for c in dcols:
-        if c in raw.columns:
-            frac = raw[c].astype(str).str.strip().str.lower().isin(BCN_LABEL_MAP).mean()
-            if frac > best_frac:
-                best, best_frac = c, frac
-    if best is None:
-        raise ValueError(f'no diagnosis column that maps to the HAM10000 classes in {csv_path}; '
-                         f'pass --bcn-diag-col (columns: {list(raw.columns)})')
-    d = pd.DataFrame({'image_id': raw[id_col].astype(str).str.replace(r'\.(jpg|jpeg|png)$', '', regex=True),
-                      'lesion_id': raw[les_col].astype(str),
-                      'diagnosis': raw[best].astype(str).str.strip().str.lower()})
-    for src, dst in (('age_approx', 'age'), ('sex', 'sex')):
-        d[dst] = raw[src].values if src in raw.columns else np.nan
-    d['dx'] = d['diagnosis'].map(BCN_LABEL_MAP)
-    removed = d['dx'].isna()
+    raw = pd.read_csv(csv_path or find_file(bcn_dir, '*.csv'), low_memory=False)
+    need = ['isic_id', 'lesion_id', 'diagnosis_1', 'diagnosis_2', 'diagnosis_3']
+    if any(c not in raw.columns for c in need):
+        raise ValueError(f'the BCN20000 table needs the columns {need}; found {list(raw.columns)}')
+    raw['dx'] = [bcn_class(*r) for r in raw[need[2:]].itertuples(index=False)]
     if verbose:
-        print(f'BCN20000: {len(d)} photos in the table; removed {removed.sum()} '
-              f'({d.loc[removed, "diagnosis"].value_counts(dropna=False).to_dict()})')
-    d = d[~removed].copy()
+        print(f'BCN20000: {len(raw)} photos in the table, {raw["dx"].notna().sum()} used')
+    d = raw[raw['dx'].notna()].reset_index(drop=True)
+    d = pd.DataFrame(dict(image_id=d['isic_id'], lesion_id=d['lesion_id'].astype(str), dx=d['dx'],
+                          diagnosis=d['diagnosis_3']))
     paths = image_index(bcn_dir)
     d['path'] = d['image_id'].map(paths)
     if d['path'].isna().any():
         raise FileNotFoundError(f"{d['path'].isna().sum()} BCN20000 images not found under {bcn_dir}")
     d['source'] = 'bcn'
-    d['site'] = 'unknown'
-    d = d.reset_index(drop=True)
     d['n_photos'] = d.groupby('lesion_id')['image_id'].transform('size')
     d['split_b'] = split_bcn(d)
     if verbose:
@@ -175,7 +184,7 @@ def load_bcn20000(bcn_dir, csv_path=None, diag_col=None, verbose=True):
 
 
 def split_bcn(d):
-    """Lesion-level split with the procedure of split B (Section 3.4)."""
+    """Lesion-level split with the procedure of split B (Section 2.4)."""
     s = BCN_LESION_SPLIT
     folds = list(StratifiedGroupKFold(n_splits=s['n_splits'], shuffle=True, random_state=s['seed'])
                  .split(d, d['dx'], groups=d['lesion_id']))
@@ -223,15 +232,14 @@ def load_isic2018(isic_dir, extract_to='/tmp/isic2018_test', verbose=True):
     if verbose:
         print(f"ISIC 2018 test: {len(gt)} photos, {gt['lesion_id'].nunique()} lesions "
               f"(paper: {ISIC2018_EXPECTED['photos']} / {ISIC2018_EXPECTED['lesions']})")
-    gt = add_site(gt)
-    for c in ('age', 'sex'):
+    for c in ('age', 'sex', 'localization'):
         if c not in gt.columns:
             gt[c] = np.nan
     return gt
 
 
 def check_no_overlap(ham, bcn, isic):
-    """The BCN20000 photos must not appear in HAM10000 or in the ISIC 2018 test set (Section 3.4)."""
+    """The BCN20000 photos must not appear in HAM10000 or in the ISIC 2018 test set (Section 2.4)."""
     b = set(bcn['image_id'])
     assert not b & set(ham['image_id']), 'BCN20000 and HAM10000 share photo ids'
     assert not b & set(isic['image_id']), 'BCN20000 and the ISIC 2018 test set share photo ids'
@@ -296,12 +304,12 @@ class PhotoDataset(Dataset):
         return self.transform(np.array(self.images[j])), torch.from_numpy(self.meta[j]), int(self.labels[j])
 
 
-def sqrt_class_sampler(labels, power=0.5):
-    """Sampling weight proportional to n_class ** -power (power 0.5 = square-root inverse frequency)."""
-    from torch.utils.data import WeightedRandomSampler
+def sqrt_class_sampler(labels, power=0.5, seed=0):
+    """Draws photos with replacement, with probability proportional to n_class ** -power (power 0.5 = square root)."""
     counts = np.bincount(labels, minlength=len(CLASSES))
     w = counts[labels].astype(float) ** (-power)
-    return WeightedRandomSampler(torch.tensor(w, dtype=torch.double), len(labels), replacement=True)
+    return WeightedRandomSampler(torch.tensor(w, dtype=torch.double), len(labels), replacement=True,
+                                 generator=torch.Generator().manual_seed(seed))
 
 
 def photo_loader(images, meta, labels, index, transform, batch_size, sampler=None, workers=2, drop_last=False):
@@ -318,15 +326,9 @@ class LesionSet:
         table = table.reset_index(drop=True)
         self.table = table
         groups = table.groupby('lesion_id', sort=True).indices
-        self.lesion_ids = list(groups.keys())
+        self.lesion_ids = sorted(groups)
         self.groups = [np.asarray(groups[k]) for k in self.lesion_ids]
-        y = []
-        for g in self.groups:
-            labs = table['dx'].values[g]
-            if len(set(labs)) > 1:                                   # a lesion has one label: take the most frequent
-                labs = [pd.Series(labs).mode()[0]]
-            y.append(CLASS_INDEX[labs[0]])
-        self.y = np.array(y)
+        self.y = np.array([CLASS_INDEX[table['dx'].values[g[0]]] for g in self.groups])       # one diagnosis per lesion
         self.n_photos = np.array([len(g) for g in self.groups])
         self.rows = table['row'].values if 'row' in table.columns else np.arange(len(table))   # rows of the image array
         self.photo_lesion = np.empty(len(table), dtype=int)           # lesion position of every photo row
@@ -336,10 +338,10 @@ class LesionSet:
     def __len__(self):
         return len(self.groups)
 
-    def one_photo_rows(self, seed=0):
-        """One photo row per lesion chosen at random with a fixed generator (the same photo for every model)."""
-        rng = np.random.default_rng(seed)
-        return np.array([g[rng.integers(0, len(g))] for g in self.groups])
+    def fixed_photo(self, seed=0):
+        """Position of one photo within every lesion, drawn once with a fixed generator (the same for every model)."""
+        rng = np.random.RandomState(seed)
+        return np.array([rng.randint(n) for n in self.n_photos])
 
 
 class CatImages:
@@ -360,52 +362,43 @@ class CatImages:
 def prefix_lesions(table):
     """Lesion ids prefixed with the dataset name, so that lesions of different datasets never collide."""
     t = table.copy()
-    t['lesion_id'] = t['source'].astype(str) + ':' + t['lesion_id'].astype(str)
+    t['lesion_id'] = t['source'].astype(str) + '_' + t['lesion_id'].astype(str)
     return t
 
 
 class LesionStepSampler:
-    """Draws the lesions of one training step (Section 4.2, Table 6).
+    """The training steps of one epoch (Section 3.2, Table S2).
 
-    Lesions are drawn with square-root class weights. A lesion contributes k photos, drawn without
-    replacement: k is random between 1 and min(n, 4) ('1-4', photo dropout), always min(n, 4)
-    ('all4', no photo dropout) or 1 ('1', single-photo model). A step holds up to ``photos_per_step`` photos.
-    UNSPECIFIED in the paper: class weights are counted over lesions, and an epoch has
-    ceil(training photos / photos_per_step) steps.
+    One epoch draws as many lesions as the training set holds, with replacement and with probability proportional to the
+    inverse square root of the class size (counted in lesions). A drawn lesion contributes k photos, drawn without
+    replacement: k is random between 1 and min(n, 4) ('1-4', photo dropout), always min(n, 4) ('all4') or 1 ('1',
+    single-photo model). Lesions are added to a step until the next one would exceed ``photos_per_step`` photos.
     """
 
-    def __init__(self, lesions, mode='1-4', photos_per_step=16, max_k=4, power=0.5):
-        self.lesions, self.mode, self.cap, self.max_k = lesions, mode, photos_per_step, max_k
+    def __init__(self, lesions, mode='1-4', photos_per_step=16, max_k=4, power=0.5, seed=0):
+        assert mode in ('1-4', 'all4', '1')
+        self.lesions, self.mode, self.cap, self.seed = lesions, mode, photos_per_step, seed
+        self.max_k = 1 if mode == '1' else max_k
         counts = np.bincount(lesions.y, minlength=len(CLASSES)).astype(float)
-        w = np.where(counts[lesions.y] > 0, counts[lesions.y], 1.0) ** (-power)
+        w = counts[lesions.y] ** (-power)
         self.p = w / w.sum()
-        self.steps_per_epoch = int(np.ceil(lesions.n_photos.sum() / photos_per_step))
+        self.steps_per_epoch = len(self.epoch(0))                      # used for the learning-rate schedule
 
-    def _k(self, n, rng):
-        top = min(n, self.max_k)
-        if self.mode == '1':
-            return 1
-        if self.mode == 'all4':
-            return top
-        return int(rng.integers(1, top + 1))
-
-    def epoch(self, rng):
+    def epoch(self, ep):
         """List of steps; a step is a list of (lesion position, photo rows of the table)."""
         L = self.lesions
-        draws = rng.choice(len(L), size=(self.steps_per_epoch + 1) * self.cap, p=self.p)
-        steps, ptr = [], 0
-        while len(steps) < self.steps_per_epoch:
-            step, used = [], 0
-            while True:                                               # a step uses at most `cap` lesions, so draws suffice
-                li = int(draws[ptr])
-                n = L.n_photos[li]
-                k = self._k(n, rng)
-                if used + k > self.cap:
-                    break
-                rows = L.groups[li][rng.choice(n, size=k, replace=False)] if k < n else L.groups[li]
-                step.append((li, rows))
-                used += k
-                ptr += 1
+        rng = np.random.RandomState(self.seed * 1000 + ep)
+        steps, step, used = [], [], 0
+        for li in rng.choice(len(L), size=len(L), replace=True, p=self.p):
+            top = min(L.n_photos[li], self.max_k)
+            k = rng.randint(1, top + 1) if (self.mode == '1-4' and top > 1) else top
+            rows = rng.choice(L.groups[li], size=k, replace=False)
+            if used + k > self.cap and step:
+                steps.append(step)
+                step, used = [], 0
+            step.append((int(li), rows))
+            used += k
+        if used >= 2:                                                  # a last step with a single photo is skipped
             steps.append(step)
         return steps
 

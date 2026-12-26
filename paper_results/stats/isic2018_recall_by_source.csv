@@ -1,0 +1,113 @@
+model,read_out,lesions,cls,support,recall,ci_lo,ci_hi
+HAM10000 only,attention,HAM10000 sources,akiec,28,59.52381,43.587963,74.603175
+HAM10000 only,attention,HAM10000 sources,bcc,40,85.0,74.796748,93.860097
+HAM10000 only,attention,HAM10000 sources,bkl,90,82.592593,75.268817,89.423474
+HAM10000 only,attention,HAM10000 sources,df,9,74.074074,44.444444,100.0
+HAM10000 only,attention,HAM10000 sources,mel,77,75.757576,66.666667,84.337502
+HAM10000 only,attention,HAM10000 sources,nv,650,94.666667,93.106907,96.134575
+HAM10000 only,attention,HAM10000 sources,vasc,12,91.666667,77.777778,100.0
+HAM10000 only,attention,external,akiec,3,77.777778,0.0,100.0
+HAM10000 only,attention,external,bcc,33,71.717172,57.575758,84.946237
+HAM10000 only,attention,external,bkl,79,83.122363,75.342466,90.310078
+HAM10000 only,attention,external,df,31,76.344086,61.111111,89.74359
+HAM10000 only,attention,external,mel,32,82.291667,70.512821,92.592593
+HAM10000 only,attention,external,nv,120,89.166667,84.297454,93.388489
+HAM10000 only,attention,external,vasc,18,79.62963,64.102564,92.857143
+HAM10000 only,average,HAM10000 sources,akiec,28,60.714286,44.444444,75.925926
+HAM10000 only,average,HAM10000 sources,bcc,40,85.833333,75.757576,94.326241
+HAM10000 only,average,HAM10000 sources,bkl,90,82.222222,74.906367,89.029536
+HAM10000 only,average,HAM10000 sources,df,9,77.777778,50.0,100.0
+HAM10000 only,average,HAM10000 sources,mel,77,76.190476,67.099567,84.649123
+HAM10000 only,average,HAM10000 sources,nv,650,94.564103,92.966361,96.050553
+HAM10000 only,average,HAM10000 sources,vasc,12,91.666667,77.777778,100.0
+HAM10000 only,average,external,akiec,3,66.666667,0.0,100.0
+HAM10000 only,average,external,bcc,33,70.707071,57.575758,83.333333
+HAM10000 only,average,external,bkl,79,83.122363,75.203252,90.361669
+HAM10000 only,average,external,df,31,77.419355,62.820513,90.244749
+HAM10000 only,average,external,mel,32,83.333333,71.717172,93.548387
+HAM10000 only,average,external,nv,120,89.166667,84.38415,93.397179
+HAM10000 only,average,external,vasc,18,75.925926,58.974359,90.909091
+BCN20000 only,attention,HAM10000 sources,akiec,28,27.380952,11.592809,44.871795
+BCN20000 only,attention,HAM10000 sources,bcc,40,89.166667,79.797078,97.142857
+BCN20000 only,attention,HAM10000 sources,bkl,90,55.925926,47.100996,64.931003
+BCN20000 only,attention,HAM10000 sources,df,9,22.222222,0.0,50.0
+BCN20000 only,attention,HAM10000 sources,mel,77,56.277056,46.395907,65.917811
+BCN20000 only,attention,HAM10000 sources,nv,650,95.538462,94.220846,96.75996
+BCN20000 only,attention,HAM10000 sources,vasc,12,97.222222,90.47619,100.0
+BCN20000 only,attention,external,akiec,3,66.666667,0.0,100.0
+BCN20000 only,attention,external,bcc,33,75.757576,60.784314,88.888889
+BCN20000 only,attention,external,bkl,79,66.244726,57.004441,74.879227
+BCN20000 only,attention,external,df,31,48.387097,32.222222,64.229094
+BCN20000 only,attention,external,mel,32,61.458333,46.428571,75.555556
+BCN20000 only,attention,external,nv,120,95.833333,92.286438,98.727735
+BCN20000 only,attention,external,vasc,18,70.37037,52.380952,87.5
+BCN20000 only,average,HAM10000 sources,akiec,28,26.190476,11.538462,42.028986
+BCN20000 only,average,HAM10000 sources,bcc,40,90.0,80.645161,97.777778
+BCN20000 only,average,HAM10000 sources,bkl,90,53.703704,44.96124,62.637694
+BCN20000 only,average,HAM10000 sources,df,9,25.925926,0.0,57.142857
+BCN20000 only,average,HAM10000 sources,mel,77,58.441558,48.809524,68.03653
+BCN20000 only,average,HAM10000 sources,nv,650,95.128205,93.743348,96.432259
+BCN20000 only,average,HAM10000 sources,vasc,12,97.222222,90.47619,100.0
+BCN20000 only,average,external,akiec,3,66.666667,0.0,100.0
+BCN20000 only,average,external,bcc,33,71.717172,56.565657,85.365854
+BCN20000 only,average,external,bkl,79,62.025316,52.444309,71.138211
+BCN20000 only,average,external,df,31,49.462366,33.333333,65.517241
+BCN20000 only,average,external,mel,32,64.583333,50.0,78.095238
+BCN20000 only,average,external,nv,120,95.555556,91.798942,98.644986
+BCN20000 only,average,external,vasc,18,70.37037,52.380952,87.5
+"Multi-photo model, both datasets",attention,HAM10000 sources,akiec,28,72.142857,57.391304,85.454545
+"Multi-photo model, both datasets",attention,HAM10000 sources,bcc,40,91.5,82.380952,99.130435
+"Multi-photo model, both datasets",attention,HAM10000 sources,bkl,90,81.111111,73.777673,88.090172
+"Multi-photo model, both datasets",attention,HAM10000 sources,df,9,73.333333,45.0,97.142857
+"Multi-photo model, both datasets",attention,HAM10000 sources,mel,77,77.662338,69.444444,85.432099
+"Multi-photo model, both datasets",attention,HAM10000 sources,nv,650,95.815385,94.39997,97.116571
+"Multi-photo model, both datasets",attention,HAM10000 sources,vasc,12,98.333333,94.285714,100.0
+"Multi-photo model, both datasets",attention,external,akiec,3,100.0,0.0,100.0
+"Multi-photo model, both datasets",attention,external,bcc,33,80.0,68.484848,90.0
+"Multi-photo model, both datasets",attention,external,bkl,79,86.582278,79.714182,92.894737
+"Multi-photo model, both datasets",attention,external,df,31,77.419355,62.608696,90.0
+"Multi-photo model, both datasets",attention,external,mel,32,85.0,73.792026,94.4
+"Multi-photo model, both datasets",attention,external,nv,120,95.166667,92.036996,97.833333
+"Multi-photo model, both datasets",attention,external,vasc,18,92.222222,81.818182,100.0
+"Multi-photo model, both datasets",average,HAM10000 sources,akiec,28,71.428571,56.842105,84.667647
+"Multi-photo model, both datasets",average,HAM10000 sources,bcc,40,91.5,82.380952,99.130435
+"Multi-photo model, both datasets",average,HAM10000 sources,bkl,90,79.555556,72.0,86.829423
+"Multi-photo model, both datasets",average,HAM10000 sources,df,9,77.777778,48.888889,100.0
+"Multi-photo model, both datasets",average,HAM10000 sources,mel,77,78.441558,70.225828,86.250377
+"Multi-photo model, both datasets",average,HAM10000 sources,nv,650,95.753846,94.326444,97.060722
+"Multi-photo model, both datasets",average,HAM10000 sources,vasc,12,98.333333,94.285714,100.0
+"Multi-photo model, both datasets",average,external,akiec,3,93.333333,0.0,100.0
+"Multi-photo model, both datasets",average,external,bcc,33,77.575758,65.452797,88.205882
+"Multi-photo model, both datasets",average,external,bkl,79,86.835443,79.767442,93.157895
+"Multi-photo model, both datasets",average,external,df,31,77.419355,62.222222,90.434783
+"Multi-photo model, both datasets",average,external,mel,32,85.0,73.792026,94.4
+"Multi-photo model, both datasets",average,external,nv,120,95.333333,92.173565,97.983226
+"Multi-photo model, both datasets",average,external,vasc,18,92.222222,81.818182,100.0
+"Single-photo model, both datasets",attention,HAM10000 sources,akiec,28,72.142857,56.153846,86.363636
+"Single-photo model, both datasets",attention,HAM10000 sources,bcc,40,88.5,79.393939,95.909323
+"Single-photo model, both datasets",attention,HAM10000 sources,bkl,90,78.222222,70.422388,85.652284
+"Single-photo model, both datasets",attention,HAM10000 sources,df,9,75.555556,46.666667,100.0
+"Single-photo model, both datasets",attention,HAM10000 sources,mel,77,76.883117,68.333333,84.912281
+"Single-photo model, both datasets",attention,HAM10000 sources,nv,650,95.6,94.151515,96.935229
+"Single-photo model, both datasets",attention,HAM10000 sources,vasc,12,98.333333,94.285714,100.0
+"Single-photo model, both datasets",attention,external,akiec,3,86.666667,0.0,100.0
+"Single-photo model, both datasets",attention,external,bcc,33,73.939394,61.378161,85.454545
+"Single-photo model, both datasets",attention,external,bkl,79,85.822785,78.947018,92.098765
+"Single-photo model, both datasets",attention,external,df,31,78.709677,64.375,91.112745
+"Single-photo model, both datasets",attention,external,mel,32,81.875,69.69697,92.195799
+"Single-photo model, both datasets",attention,external,nv,120,96.0,92.5,98.813559
+"Single-photo model, both datasets",attention,external,vasc,18,86.666667,71.111111,98.823529
+"Single-photo model, both datasets",average,HAM10000 sources,akiec,28,72.142857,56.153846,86.363636
+"Single-photo model, both datasets",average,HAM10000 sources,bcc,40,89.0,80.0,96.5
+"Single-photo model, both datasets",average,HAM10000 sources,bkl,90,77.777778,69.862917,85.274725
+"Single-photo model, both datasets",average,HAM10000 sources,df,9,73.333333,44.0,100.0
+"Single-photo model, both datasets",average,HAM10000 sources,mel,77,76.883117,68.333333,84.912281
+"Single-photo model, both datasets",average,HAM10000 sources,nv,650,95.661538,94.212022,96.977788
+"Single-photo model, both datasets",average,HAM10000 sources,vasc,12,100.0,100.0,100.0
+"Single-photo model, both datasets",average,external,akiec,3,86.666667,0.0,100.0
+"Single-photo model, both datasets",average,external,bcc,33,73.939394,61.378161,85.454545
+"Single-photo model, both datasets",average,external,bkl,79,85.56962,78.408864,92.05137
+"Single-photo model, both datasets",average,external,df,31,78.709677,64.375,91.112745
+"Single-photo model, both datasets",average,external,mel,32,82.5,70.47619,92.666667
+"Single-photo model, both datasets",average,external,nv,120,96.0,92.5,98.813559
+"Single-photo model, both datasets",average,external,vasc,18,88.888889,75.238095,100.0

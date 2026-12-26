@@ -1,0 +1,19 @@
+model,read_out,subtype,lesions,called_akiec,called_bcc,called_bkl,called_df,called_mel,called_nv,called_vasc
+"Multi-photo model, both datasets",attention,AK,32,51.875,30.625,6.25,0.625,9.375,1.25,0.0
+"Multi-photo model, both datasets",attention,SCC,23,68.695652,26.956522,0.0,0.0,3.478261,0.869565,0.0
+"Multi-photo model, both datasets",attention,unknown,20,59.0,26.0,15.0,0.0,0.0,0.0,0.0
+"Multi-photo model, both datasets",average,AK,32,53.125,30.625,6.875,0.625,8.125,0.625,0.0
+"Multi-photo model, both datasets",average,SCC,23,68.695652,26.956522,0.0,0.0,4.347826,0.0,0.0
+"Multi-photo model, both datasets",average,unknown,20,61.0,26.0,13.0,0.0,0.0,0.0,0.0
+HAM10000 only,attention,AK,32,5.208333,14.583333,61.458333,3.125,5.208333,10.416667,0.0
+HAM10000 only,attention,SCC,23,30.434783,13.043478,20.289855,20.289855,5.797101,10.144928,0.0
+HAM10000 only,attention,unknown,20,6.666667,5.0,75.0,5.0,0.0,8.333333,0.0
+HAM10000 only,average,AK,32,8.333333,15.625,59.375,3.125,5.208333,8.333333,0.0
+HAM10000 only,average,SCC,23,30.434783,15.942029,18.84058,20.289855,4.347826,10.144928,0.0
+HAM10000 only,average,unknown,20,6.666667,5.0,76.666667,6.666667,0.0,5.0,0.0
+BCN20000 only,attention,AK,32,57.291667,26.041667,6.25,1.041667,9.375,0.0,0.0
+BCN20000 only,attention,SCC,23,60.869565,27.536232,1.449275,1.449275,5.797101,2.898551,0.0
+BCN20000 only,attention,unknown,20,60.0,30.0,10.0,0.0,0.0,0.0,0.0
+BCN20000 only,average,AK,32,59.375,25.0,6.25,1.041667,8.333333,0.0,0.0
+BCN20000 only,average,SCC,23,55.072464,31.884058,1.449275,2.898551,5.797101,2.898551,0.0
+BCN20000 only,average,unknown,20,66.666667,28.333333,5.0,0.0,0.0,0.0,0.0

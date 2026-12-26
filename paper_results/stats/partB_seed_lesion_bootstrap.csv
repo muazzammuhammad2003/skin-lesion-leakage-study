@@ -1,0 +1,40 @@
+comparison,test_set,seeds_A,seeds_B,diff,ci_lo,ci_hi,p_boot,p_holm_39
+A. All vs one photo (single-photo model),ham_test,5,5,0.387379,-0.0781,0.86223,0.10499,1.0
+A. All vs one photo (multi-photo model),ham_test,5,5,0.143705,-0.340508,0.613872,0.534347,1.0
+B. Multi- vs single-photo training (average),ham_test,5,5,-0.112465,-0.955951,0.749767,0.80012,1.0
+B. Multi-photo attention vs single-photo average,ham_test,5,5,-0.168697,-1.068418,0.749757,0.689331,1.0
+C. Attention vs average (same model),ham_test,5,5,-0.056232,-0.431113,0.318645,0.754725,1.0
+D. Both vs HAM-only (attention),ham_test,5,3,0.618557,-0.593562,1.830667,0.314369,1.0
+D. Both vs HAM-only (average),ham_test,5,3,0.955951,-0.243676,2.124329,0.113989,1.0
+D. Both vs BCN-only (attention),ham_test,5,3,6.679163,4.654783,8.803638,0.0002,0.007799
+D. Both vs BCN-only (average),ham_test,5,3,6.954077,4.879705,9.134777,0.0002,0.007799
+E. Consistency loss (attention),ham_test,2,2,-0.234302,-1.312077,0.749761,0.668533,1.0
+E. Consistency loss (average),ham_test,2,2,-0.609185,-1.593244,0.37488,0.211779,1.0
+E. Photo dropout (attention),ham_test,2,2,-0.093721,-1.218379,1.030934,0.885111,1.0
+E. Photo dropout (average),ham_test,2,2,-0.140581,-1.45267,1.124644,0.842916,1.0
+A. All vs one photo (single-photo model),bcn_test,5,5,2.396627,1.331447,3.461141,0.0004,0.012799
+A. All vs one photo (multi-photo model),bcn_test,5,5,2.539314,1.580186,3.515939,0.0002,0.007799
+B. Multi- vs single-photo training (average),bcn_test,5,5,0.795287,-0.559648,2.238575,0.247375,1.0
+B. Multi-photo attention vs single-photo average,bcn_test,5,5,0.324006,-1.148748,1.796759,0.666533,1.0
+C. Attention vs average (same model),bcn_test,5,5,-0.471281,-1.266562,0.294548,0.227577,1.0
+D. Both vs HAM-only (attention),bcn_test,5,3,15.542464,11.978358,19.273384,0.0002,0.007799
+D. Both vs HAM-only (average),bcn_test,5,3,15.768287,12.105746,19.558376,0.0002,0.007799
+D. Both vs BCN-only (attention),bcn_test,5,3,1.207658,-0.795287,3.181129,0.222578,1.0
+D. Both vs BCN-only (average),bcn_test,5,3,1.286205,-0.844382,3.436669,0.226777,1.0
+E. Consistency loss (attention),bcn_test,2,2,-0.736377,-2.871853,1.472753,0.465753,1.0
+E. Consistency loss (average),bcn_test,2,2,0.441826,-1.546386,2.503669,0.663734,1.0
+E. Photo dropout (attention),bcn_test,2,2,-0.883652,-3.019139,1.399112,0.427557,1.0
+E. Photo dropout (average),bcn_test,2,2,1.030928,-0.883645,2.945507,0.282772,1.0
+A. All vs one photo (single-photo model),isic2018,5,5,0.270049,-0.034095,0.574196,0.082192,1.0
+A. All vs one photo (multi-photo model),isic2018,5,5,0.514184,0.190945,0.826516,0.0026,0.075392
+B. Multi- vs single-photo training (average),isic2018,5,5,0.572831,-0.229136,1.423893,0.161984,1.0
+B. Multi-photo attention vs single-photo average,isic2018,5,5,0.703764,-0.180451,1.620305,0.117388,1.0
+C. Attention vs average (same model),isic2018,5,5,0.130933,-0.21277,0.474634,0.438356,1.0
+D. Both vs HAM-only (attention),isic2018,5,3,2.558647,1.107481,4.091813,0.0006,0.018598
+D. Both vs HAM-only (average),isic2018,5,3,2.454992,1.080197,3.906319,0.001,0.029997
+D. Both vs BCN-only (attention),isic2018,5,3,7.959629,5.799116,10.240078,0.0002,0.007799
+D. Both vs BCN-only (average),isic2018,5,3,8.346972,6.186602,10.567413,0.0002,0.007799
+E. Consistency loss (attention),isic2018,2,2,0.368249,-0.900173,1.718491,0.581942,1.0
+E. Consistency loss (average),isic2018,2,2,0.327332,-0.777411,1.432085,0.548345,1.0
+E. Photo dropout (attention),isic2018,2,2,-0.081833,-1.473007,1.350248,0.916108,1.0
+E. Photo dropout (average),isic2018,2,2,0.163666,-0.981998,1.350248,0.779722,1.0

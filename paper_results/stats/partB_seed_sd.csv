@@ -1,0 +1,106 @@
+arm,test_set,seeds,acc_mean,acc_sd,per_seed
+One photo (single-photo model),ham_test,5,89.434552,0.222237,89.57 89.43 89.55 89.57 89.05
+One photo (single-photo model),bcn_test,5,72.124728,0.336039,72.29 71.97 71.71 72.05 72.60
+One photo (single-photo model),isic2018,5,89.909984,0.261354,90.30 89.83 89.76 90.04 89.63
+One fixed photo (single-photo model),ham_test,5,89.128397,0.317822,89.50 89.03 89.41 88.94 88.75
+One fixed photo (single-photo model),bcn_test,5,73.107511,0.679704,72.75 73.20 72.46 72.90 74.23
+One fixed photo (single-photo model),isic2018,5,90.081833,0.302893,90.43 90.02 89.93 90.34 89.69
+Average (single-photo model),ham_test,5,89.821931,0.442576,89.50 89.97 90.16 90.25 89.22
+Average (single-photo model),bcn_test,5,74.521355,0.429378,75.11 74.37 74.82 74.08 74.23
+Average (single-photo model),isic2018,5,90.180033,0.252226,90.59 89.93 90.18 90.18 90.02
+Attention (single-photo model),ham_test,5,89.840675,0.480633,89.32 90.16 90.16 90.25 89.32
+Attention (single-photo model),bcn_test,5,74.727541,0.47266,75.41 74.67 74.67 74.08 74.82
+Attention (single-photo model),isic2018,5,90.130933,0.479265,90.92 90.10 90.02 89.61 90.02
+One photo (multi-photo model),ham_test,5,89.565761,0.296782,89.46 89.92 89.57 89.75 89.14
+One photo (multi-photo model),bcn_test,5,72.777328,0.691089,73.36 72.01 73.25 72.03 73.23
+One photo (multi-photo model),isic2018,5,90.23868,0.420505,89.89 90.25 89.75 90.66 90.65
+One fixed photo (multi-photo model),ham_test,5,89.40956,0.296371,89.13 89.88 89.32 89.50 89.22
+One fixed photo (multi-photo model),bcn_test,5,73.078056,1.175439,73.34 71.72 73.20 72.31 74.82
+One fixed photo (multi-photo model),isic2018,5,90.360065,0.594065,89.93 90.10 89.77 91.00 91.00
+Average (multi-photo model),ham_test,5,89.709466,0.276436,89.60 89.50 89.78 90.16 89.50
+Average (multi-photo model),bcn_test,5,75.316642,0.537101,75.99 74.96 75.26 74.67 75.70
+Average (multi-photo model),isic2018,5,90.752864,0.459287,90.18 90.75 90.43 91.24 91.16
+Attention (multi-photo model),ham_test,5,89.653233,0.437586,89.97 89.41 89.41 90.25 89.22
+Attention (multi-photo model),bcn_test,5,74.845361,0.545118,75.55 74.23 74.67 74.52 75.26
+Attention (multi-photo model),isic2018,5,90.883797,0.640706,89.93 91.00 90.59 91.41 91.49
+"HAM-only, one photo",ham_test,3,88.287514,0.333676,88.67 88.15 88.04
+"HAM-only, one photo",bcn_test,3,57.296223,1.11924,57.21 56.22 58.45
+"HAM-only, one photo",isic2018,3,87.89098,0.603137,88.31 88.16 87.20
+"HAM-only, average",ham_test,3,88.753515,0.187441,88.57 88.94 88.75
+"HAM-only, average",bcn_test,3,59.548355,1.532891,59.06 58.32 61.27
+"HAM-only, average",isic2018,3,88.297872,0.639137,88.63 88.71 87.56
+"HAM-only, attention",ham_test,3,89.034677,0.093721,88.94 89.13 89.03
+"HAM-only, attention",bcn_test,3,59.302896,1.399762,59.35 57.88 60.68
+"HAM-only, attention",isic2018,3,88.32515,0.738011,89.03 88.38 87.56
+"BCN-only, one photo",ham_test,3,82.318026,1.298726,80.90 82.61 83.44
+"BCN-only, one photo",bcn_test,3,71.988989,0.671105,72.06 72.62 71.28
+"BCN-only, one photo",isic2018,3,81.999,1.242751,80.90 81.75 83.35
+"BCN-only, average",ham_test,3,82.755389,0.937207,81.82 82.76 83.69
+"BCN-only, average",bcn_test,3,74.030437,0.980608,73.20 75.11 73.78
+"BCN-only, average",isic2018,3,82.405892,1.433831,81.01 82.32 83.88
+"BCN-only, attention",ham_test,3,82.974071,0.780381,82.10 83.22 83.60
+"BCN-only, attention",bcn_test,3,73.637703,0.510177,73.34 74.23 73.34
+"BCN-only, attention",isic2018,3,82.924168,1.509667,81.26 83.31 84.21
+"Main seeds 0-1, one photo",ham_test,2,89.686817,0.32583,89.46 89.92
+"Main seeds 0-1, one photo",bcn_test,2,72.688172,0.956696,73.36 72.01
+"Main seeds 0-1, one photo",isic2018,2,90.067512,0.255569,89.89 90.25
+"Main seeds 0-1, average",ham_test,2,89.550141,0.066271,89.60 89.50
+"Main seeds 0-1, average",bcn_test,2,75.478645,0.728976,75.99 74.96
+"Main seeds 0-1, average",isic2018,2,90.466448,0.405053,90.18 90.75
+"Main seeds 0-1, attention",ham_test,2,89.690722,0.397623,89.97 89.41
+"Main seeds 0-1, attention",bcn_test,2,74.889543,0.937255,75.55 74.23
+"Main seeds 0-1, attention",isic2018,2,90.466448,0.752241,89.93 91.00
+"No consistency, one photo",ham_test,2,89.628241,0.309263,89.41 89.85
+"No consistency, one photo",bcn_test,2,73.041241,0.628542,73.49 72.60
+"No consistency, one photo",isic2018,2,89.767458,0.284502,89.97 89.57
+"No consistency, average",ham_test,2,90.159325,0.265082,90.35 89.97
+"No consistency, average",bcn_test,2,75.036819,0.728976,75.55 74.52
+"No consistency, average",isic2018,2,90.139116,0.405053,90.43 89.85
+"No consistency, attention",ham_test,2,89.925023,0.066271,89.88 89.97
+"No consistency, attention",bcn_test,2,75.62592,0.937255,76.29 74.96
+"No consistency, attention",isic2018,2,90.0982,0.462918,90.43 89.77
+"No photo dropout, one photo",ham_test,2,89.405655,0.226424,89.57 89.25
+"No photo dropout, one photo",bcn_test,2,73.095176,0.236641,72.93 73.26
+"No photo dropout, one photo",isic2018,2,89.924304,0.294146,89.72 90.13
+"No photo dropout, average",ham_test,2,89.690722,0.662706,90.16 89.22
+"No photo dropout, average",bcn_test,2,74.447717,0.104139,74.52 74.37
+"No photo dropout, average",isic2018,2,90.302782,0.289324,90.10 90.51
+"No photo dropout, attention",ham_test,2,89.784442,0.132541,89.88 89.69
+"No photo dropout, attention",bcn_test,2,75.773196,0.312418,75.99 75.55
+"No photo dropout, attention",isic2018,2,90.548282,0.636512,90.10 91.00
+Maximum (single-photo model),ham_test,5,89.634489,0.540826,89.32 89.88 89.97 90.16 88.85
+Maximum (single-photo model),bcn_test,5,73.961708,0.351615,74.37 73.93 73.49 73.78 74.23
+Maximum (single-photo model),isic2018,5,90.294599,0.242756,90.67 90.02 90.34 90.18 90.26
+Majority vote (single-photo model),ham_test,5,89.896907,0.320574,89.60 90.07 90.16 90.16 89.50
+Majority vote (single-photo model),bcn_test,5,74.43299,0.710899,75.41 74.08 74.96 73.78 73.93
+Majority vote (single-photo model),isic2018,5,90.114566,0.334416,90.67 89.85 89.93 90.18 89.93
+Maximum (multi-photo model),ham_test,5,89.671978,0.399826,89.69 89.69 89.60 90.25 89.13
+Maximum (multi-photo model),bcn_test,5,74.167894,1.012887,75.55 73.93 73.49 73.05 74.82
+Maximum (multi-photo model),isic2018,5,90.834697,0.545895,90.18 90.83 90.43 91.24 91.49
+Majority vote (multi-photo model),ham_test,5,89.803187,0.223755,89.69 89.69 89.88 90.16 89.60
+Majority vote (multi-photo model),bcn_test,5,75.022091,0.783472,76.14 74.37 74.96 74.23 75.41
+Majority vote (multi-photo model),isic2018,5,90.687398,0.471518,90.10 90.59 90.43 91.24 91.08
+"No consistency, maximum",ham_test,2,90.112465,0.331353,90.35 89.88
+"No consistency, maximum",bcn_test,2,74.37408,1.041394,75.11 73.64
+"No consistency, maximum",isic2018,2,90.302782,0.289324,90.51 90.10
+"No consistency, majority vote",ham_test,2,90.159325,0.265082,90.35 89.97
+"No consistency, majority vote",bcn_test,2,74.889543,0.937255,75.55 74.23
+"No consistency, majority vote",isic2018,2,90.139116,0.289324,90.34 89.93
+"No photo dropout, maximum",ham_test,2,89.690722,0.530164,90.07 89.32
+"No photo dropout, maximum",bcn_test,2,74.815906,0.0,74.82 74.82
+"No photo dropout, maximum",isic2018,2,90.425532,0.578647,90.02 90.83
+"No photo dropout, majority vote",ham_test,2,89.737582,0.596435,90.16 89.32
+"No photo dropout, majority vote",bcn_test,2,74.594993,0.520697,74.96 74.23
+"No photo dropout, majority vote",isic2018,2,90.302782,0.289324,90.10 90.51
+"HAM-only, maximum",ham_test,3,88.566073,0.093721,88.57 88.47 88.66
+"HAM-only, maximum",bcn_test,3,59.253805,0.81113,59.65 58.32 59.79
+"HAM-only, maximum",isic2018,3,88.352428,0.614202,88.71 88.71 87.64
+"HAM-only, majority vote",ham_test,3,88.722274,0.143161,88.57 88.85 88.75
+"HAM-only, majority vote",bcn_test,3,59.646539,1.65971,58.76 58.62 61.56
+"HAM-only, majority vote",isic2018,3,88.216039,0.64953,88.71 88.46 87.48
+"BCN-only, maximum",ham_test,3,82.599188,0.658273,81.91 82.66 83.22
+"BCN-only, maximum",bcn_test,3,72.75405,0.779308,72.16 73.64 72.46
+"BCN-only, maximum",isic2018,3,82.214948,1.310181,80.93 82.16 83.55
+"BCN-only, majority vote",ham_test,3,82.599188,0.890758,81.72 82.57 83.51
+"BCN-only, majority vote",bcn_test,3,73.932253,1.030928,72.90 74.96 73.93
+"BCN-only, majority vote",isic2018,3,82.405892,1.597318,80.85 82.32 84.04

@@ -32,23 +32,27 @@ def main(out):
                          localization=SITES[i % len(SITES)]))
         noise_image(f'{out}/HAM10000/images/{iid}.jpg', rng)
     pd.DataFrame(rows).to_csv(f'{out}/HAM10000/HAM10000_metadata.csv', index=False)
-    # ---- BCN20000: 320 photos, 140 lesions, with labels that are removed
+    # ---- BCN20000: 320 photos, 140 lesions, with the diagnosis fields of the ISIC Archive table and labels that are removed
     os.makedirs(f'{out}/BCN20000/images', exist_ok=True)
-    bcn_labels = ['melanoma', 'nevus', 'basal cell carcinoma', 'seborrheic keratosis', 'solar lentigo',
-                  'actinic keratosis', 'squamous cell carcinoma', 'dermatofibroma', 'vascular lesion']
-    les_lab = [bcn_labels[i % len(bcn_labels)] for i in range(140)]
+    fields = [('Malignant', 'Malignant melanocytic proliferations (Melanoma)', 'Melanoma, NOS'), ('Benign', 'Benign melanocytic proliferations', 'Nevus'),
+              ('Malignant', 'Malignant epidermal proliferations', 'Basal cell carcinoma'), ('Benign', 'Benign epidermal proliferations', 'Seborrheic keratosis'),
+              ('Benign', 'Benign epidermal proliferations', 'Solar lentigo'), ('Indeterminate', 'Indeterminate epidermal proliferations', 'Solar or actinic keratosis'),
+              ('Malignant', 'Malignant epidermal proliferations', 'Squamous cell carcinoma, NOS'), ('Benign', 'Benign soft tissue proliferations - Fibro-histiocytic', 'Dermatofibroma'),
+              ('Benign', 'Benign soft tissue proliferations - Vascular', np.nan)]
     rows = []
     for i in range(320):
         les = i if i < 140 else int(rng.integers(0, 140))
-        lab = les_lab[les]
-        if les in (5, 6):
-            lab = 'melanoma metastasis'
-        if les == 7:
-            lab = ''
+        d1, d2, d3 = fields[les % len(fields)]
+        if les in (9, 18):
+            d3 = 'Melanoma metastasis'
+        if les == 27:
+            d3 = 'Scar'
+        if les == 36:
+            d1 = d2 = d3 = np.nan
         iid = f'ISIC_{2000000 + i}'
-        rows.append(dict(isic_id=iid, lesion_id=f'BCN_{les:05d}', diagnosis=lab, age_approx=60, sex='male'))
+        rows.append(dict(isic_id=iid, lesion_id=f'IL_{les:07d}', diagnosis_1=d1, diagnosis_2=d2, diagnosis_3=d3))
         noise_image(f'{out}/BCN20000/images/{iid}.jpg', rng)
-    pd.DataFrame(rows).to_csv(f'{out}/BCN20000/bcn20000_metadata.csv', index=False)
+    pd.DataFrame(rows).to_csv(f'{out}/BCN20000/metadata_bcn20000.csv', index=False)
     # ---- ISIC 2018 test: 90 photos, 70 lesions
     os.makedirs(f'{out}/ISIC2018/images', exist_ok=True)
     rows = []

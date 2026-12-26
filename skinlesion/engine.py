@@ -17,7 +17,7 @@ def set_seed(seed):
     torch.cuda.manual_seed_all(seed)
 
 
-def make_ema(model, decay):
+def make_ema(model, decay):                                    # exponential moving average of the weights
     ema_cls = getattr(timm.utils, 'ModelEmaV3', None) or timm.utils.ModelEmaV2
     return ema_cls(model, decay=decay)
 

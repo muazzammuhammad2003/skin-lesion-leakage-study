@@ -1,428 +1,215 @@
 #!/usr/bin/env python3
 """
-make_figures.py - regenerate Figures 1-5, 7 and 8 of
-"Beyond Model Architecture: The Effects of Data Leakage, Multi-Image Lesion
-Diagnosis and Cross-Dataset Training on Skin Lesion Classification"
-(Muazzam & Ali).
+Draw Figures 1-8 of the paper from the saved predictions and result files.
 
-Usage
------
-    python make_figures.py                       # writes figures/ next to this script
-    python make_figures.py --out my_figures      # choose the output folder
-    python make_figures.py --format svg          # svg or pdf instead of png
-    python make_figures.py --seeds seeds.csv     # Figure 5 with one dot per seed
-    python make_figures.py --predictions preds.csv   # Figure 8 from your predictions
+    python scripts/make_figures.py [--root .] [--out figures] [--format png|svg|pdf] [--only 4 6]
 
-Requirements: Python 3.8+, numpy, matplotlib  (pip install numpy matplotlib)
-
-Where the numbers come from
----------------------------
-Every number below is copied from the manuscript's tables, so the figures and
-tables cannot disagree. If you change a table, change it here too.
-  Figure 3  <- Table 8          Figure 7  <- Table 16
-  Figure 4  <- Table 10
-  Figure 5  <- Supplementary Table S1 (mean +/- seed SD), or --seeds
-  Figure 8  <- values read from the published Figure 8 (rounded %), checked
-               against Table 19 recall, or computed exactly from --predictions
-
-Optional input files
---------------------
---seeds CSV columns:  test,arm,seed,accuracy
-    test in {HAM10000, BCN20000, ISIC 2018}
-    arm  in {single_one, single_avg, multi_avg, multi_attn}
-    accuracy in % (lesion level), one row per seed.
---predictions CSV columns:  test,seed,true,pred
-    one row per test lesion and seed of the final model (multi-photo, simple
-    average); true/pred are class codes akiec,bcc,bkl,df,mel,nv,vasc.
+Figures 1 and 2 are schematics. The data come from:
+  Figure 3   paper_results/stats/partA_metrics_per_model.csv
+  Figure 4   paper_results/stats/partA_gap_decomposition.csv
+  Figure 5   paper_results/stats/partB_seed_sd.csv
+  Figure 6   paper_results/stats/partB_paired_comparisons.csv
+  Figure 7   paper_results/stats/partB_bootstrap_CI_per_arm.csv
+  Figure 8   paper_results/predictions/main_s*_*.npz
+Run partA_lesion_bootstrap.py and partB_bootstrap_stats.py first if the files in paper_results/stats/ are missing.
+Requirements: numpy, pandas, matplotlib. Widths are 6.5 in (the text width of the manuscript), text is at least 7 pt.
 """
 import argparse
-import csv
-from collections import defaultdict
-from pathlib import Path
+import os
 
-import numpy as np
 import matplotlib
-matplotlib.use("Agg")
+matplotlib.use('Agg')
 import matplotlib.pyplot as plt
-from matplotlib.patches import FancyBboxPatch, Rectangle
+import numpy as np
+import pandas as pd
 from matplotlib.lines import Line2D
+from matplotlib.patches import FancyBboxPatch, Rectangle
 
-# --------------------------------------------------------------------------
-# Style: full page width 7.2 in; type sizes 9 / 8 / 7 pt (titles / labels /
-# ticks); 400 dpi; open frame.
-# --------------------------------------------------------------------------
-PAGE_W = 7.2
-plt.rcParams.update({
-    "font.family": "DejaVu Sans",
-    "font.size": 8, "axes.labelsize": 8, "axes.titlesize": 9,
-    "xtick.labelsize": 7, "ytick.labelsize": 7, "legend.fontsize": 7,
-    "axes.spines.top": False, "axes.spines.right": False,
-    "axes.titlelocation": "left", "axes.titleweight": "normal",
-    "xtick.direction": "out", "ytick.direction": "out",
-    "legend.frameon": False,
-    "savefig.dpi": 400, "savefig.bbox": "tight", "savefig.pad_inches": 0.03,
-    "pdf.fonttype": 42, "ps.fonttype": 42, "svg.fonttype": "none",
-})
-
-BLUE = "#2B6CC4"        # random split / focal
-GREY = "#A9A59C"        # lesion split
-DARK = "#5E5B55"
-INK = "#222222"
-TEST_COL = {"HAM10000": "#7FA6D9", "BCN20000": "#C2501F", "ISIC 2018": "#1F5FB3"}
-TESTS = ["HAM10000", "BCN20000", "ISIC 2018"]
-N_LES = {"HAM10000": 1067, "BCN20000": 679, "ISIC 2018": 1222}
-CLASSES = ["akiec", "bcc", "bkl", "df", "mel", "nv", "vasc"]
-
-# ==========================================================================
-# DATA (from the manuscript)
-# ==========================================================================
-# Table 8: photo-level accuracy (%), mean of 3 seeds
-TABLE8 = {  # model: (random own test, random ISIC, lesion own test, lesion ISIC)
-    "ResNet-50":          (88.40, 83.12, 85.01, 82.97),
-    "DenseNet-121":       (91.44, 84.89, 86.32, 85.64),
-    "EfficientNet-B3":    (91.62, 86.10, 85.66, 86.06),
-    "EfficientNetV2-S":   (92.64, 84.91, 86.49, 86.39),
-    "ConvNeXt-S":         (91.95, 85.93, 85.35, 86.34),
-    "Swin-S":             (91.70, 86.59, 86.74, 86.63),
-    "FM6":                (91.33, 83.48, 84.71, 84.42),
-    "GCAF-DermNet":       (91.17, 85.55, 86.19, 85.77),
-    "PanDerm-B (224 px)": (90.37, 85.00, 85.22, 84.96),
-}
-
-# Table 10: photo-level accuracy (%) by stratum, six models
-TABLE10 = {  # model: (A2 single, B single, A2 multi not leaked, B multi, A2 multi leaked)
-    "ResNet-50":          (92.8, 91.8, 72.0, 77.2, 86.1),
-    "EfficientNet-B3":    (94.2, 93.2, 78.8, 77.0, 91.2),
-    "EfficientNetV2-S":   (94.6, 94.2, 84.2, 77.6, 91.9),
-    "Swin-S":             (94.2, 93.2, 81.6, 79.3, 90.5),
-    "GCAF-DermNet":       (93.4, 93.1, 80.7, 78.3, 90.5),
-    "PanDerm-B (224 px)": (93.4, 92.1, 79.7, 77.3, 88.6),
-}
-STRATUM_N = {"A2": (817, 143, 543), "B": (773, 670)}
-
-# Supplementary Table S1: lesion-level accuracy (%) mean, seed SD; 5 seeds
-S1 = {  # (test, arm): (mean, sd)
-    ("HAM10000", "single_one"): (89.13, 0.32), ("BCN20000", "single_one"): (73.11, 0.68), ("ISIC 2018", "single_one"): (90.08, 0.30),
-    ("HAM10000", "single_avg"): (89.82, 0.44), ("BCN20000", "single_avg"): (74.52, 0.43), ("ISIC 2018", "single_avg"): (90.18, 0.25),
-    ("HAM10000", "multi_avg"):  (89.71, 0.28), ("BCN20000", "multi_avg"):  (75.32, 0.54), ("ISIC 2018", "multi_avg"):  (90.75, 0.46),
-    ("HAM10000", "multi_attn"): (89.65, 0.44), ("BCN20000", "multi_attn"): (74.85, 0.55), ("ISIC 2018", "multi_attn"): (90.88, 0.64),
-}
-ARMS = ["single_one", "single_avg", "multi_avg", "multi_attn"]
-ARM_LABEL = {"single_one": "1 photo", "single_avg": "Avg", "multi_avg": "Avg", "multi_attn": "Attn"}
-ARM_COL = {"single_one": "#CFCBC2", "single_avg": DARK, "multi_avg": "#8FB3E3", "multi_attn": BLUE}
-
-# Table 16: lesion-level accuracy (%) / macro F1, attention read-out
-TABLE16 = {  # train: [(acc, f1) for HAM, BCN, ISIC]
-    "HAM10000 only\n(3 seeds)":       [(89.03, 0.816), (59.30, 0.444), (88.33, 0.808)],
-    "BCN20000 only\n(3 seeds)":       [(82.97, 0.624), (73.64, 0.614), (82.92, 0.675)],
-    "HAM10000 + BCN20000\n(5 seeds)": [(89.65, 0.821), (74.85, 0.666), (90.88, 0.853)],
-}
-UNSEEN = [(0, 1), (1, 0)]  # (row, col) cells tested on the dataset not used in training
-
-# Figure 8: row-normalised confusion matrices (% of true-class lesions), final
-# model, mean over 5 seeds. Read from the published Figure 8 (whole %; blank
-# cells = 0); diagonals equal Table 19 recall. Use --predictions for exact values.
-CM_PUBLISHED = {
-    "HAM10000": [[66, 6, 26, 0, 2, 0, 0], [3, 87, 6, 0, 3, 0, 0], [6, 0, 81, 0, 6, 6, 0],
-                 [0, 0, 0, 89, 0, 11, 0], [0, 0, 9, 0, 68, 20, 1], [0, 0, 1, 0, 3, 95, 0],
-                 [0, 0, 0, 0, 0, 7, 93]],
-    "BCN20000": [[60, 28, 6, 0, 5, 0, 0], [3, 91, 1, 0, 2, 3, 0], [19, 10, 47, 0, 15, 9, 0],
-                 [17, 17, 0, 67, 0, 0, 0], [3, 3, 2, 0, 66, 24, 0], [1, 4, 3, 0, 10, 81, 0],
-                 [4, 24, 7, 9, 11, 0, 44]],
-    "ISIC 2018": [[74, 4, 10, 0, 11, 0, 0], [4, 85, 4, 1, 5, 0, 0], [2, 0, 83, 0, 7, 7, 0],
-                  [1, 0, 5, 78, 0, 16, 0], [0, 0, 5, 0, 80, 12, 0], [0, 0, 0, 0, 3, 96, 0],
-                  [0, 1, 0, 0, 0, 3, 95]],
-}
-CLASS_N = {"HAM10000": [32, 40, 103, 11, 107, 759, 15],   # Table 4 / Table 19
-           "BCN20000": [75, 177, 63, 6, 88, 261, 9],
-           "ISIC 2018": [31, 73, 169, 40, 109, 770, 30]}
+W = 6.5
+plt.rcParams.update({'font.family': 'DejaVu Sans', 'font.size': 8, 'axes.labelsize': 8, 'axes.titlesize': 8, 'xtick.labelsize': 7,
+                     'ytick.labelsize': 7, 'legend.fontsize': 7, 'axes.spines.top': False, 'axes.spines.right': False,
+                     'axes.titlelocation': 'left', 'xtick.direction': 'out', 'ytick.direction': 'out', 'legend.frameon': False,
+                     'savefig.dpi': 400, 'savefig.bbox': 'tight', 'savefig.pad_inches': 0.03, 'pdf.fonttype': 42, 'svg.fonttype': 'none'})
+BLUE, GREY, DARK, INK, ORANGE, GREEN = '#2B6CC4', '#A9A59C', '#5E5B55', '#222222', '#C2501F', '#2E8B63'
+SETS = [('ham_test', 'HAM10000 test', 1067), ('bcn_test', 'BCN20000 test', 679), ('isic2018', 'ISIC 2018', 1222)]
+TEST_COL = {'ham_test': '#7FA6D9', 'bcn_test': ORANGE, 'isic2018': '#1F4E9C'}
+TEST_MARK = {'ham_test': 's', 'bcn_test': '^', 'isic2018': 'o'}
+CL = ['akiec', 'bcc', 'bkl', 'df', 'mel', 'nv', 'vasc']
+ST = 'paper_results/stats/'
 
 
-# ==========================================================================
-# helpers
-# ==========================================================================
-def box(ax, x, y, w, h, title, body="", fc="#E8F0FA", ec=BLUE, tsize=8, bsize=7):
-    ax.add_patch(FancyBboxPatch((x, y), w, h, boxstyle="round,pad=0.006,rounding_size=0.012",
-                                fc=fc, ec=ec, lw=1.2, transform=ax.transAxes, zorder=2))
+def box(ax, x, y, w, h, title, body='', fc='#E8F0FA', ec=BLUE, ts=8, bs=7):
+    ax.add_patch(FancyBboxPatch((x, y), w, h, boxstyle='round,pad=0.0,rounding_size=0.05', fc=fc, ec=ec, lw=1.1, zorder=2))
     if body:
-        ax.text(x + w / 2, y + h * 0.66, title, ha="center", va="center", fontsize=tsize,
-                weight="bold", color=INK, transform=ax.transAxes, zorder=3)
-        ax.text(x + w / 2, y + h * 0.30, body, ha="center", va="center", fontsize=bsize,
-                color="#444", transform=ax.transAxes, zorder=3, linespacing=1.25)
+        n = body.count('\n') + 1
+        ax.text(x + w / 2, y + h / 2 + 0.065 * n + 0.01, title, ha='center', va='center', fontsize=ts, weight='bold', color=INK, zorder=3)
+        ax.text(x + w / 2, y + h / 2 - 0.085, body, ha='center', va='center', fontsize=bs, color='#444444', zorder=3, linespacing=1.3)
     else:
-        ax.text(x + w / 2, y + h / 2, title, ha="center", va="center", fontsize=tsize,
-                weight="bold", color=INK, transform=ax.transAxes, zorder=3)
+        ax.text(x + w / 2, y + h / 2, title, ha='center', va='center', fontsize=ts, weight='bold', color=INK, zorder=3)
 
 
-def arrow(ax, x0, y0, x1, y1, color="#555", ls="-"):
-    ax.annotate("", xy=(x1, y1), xytext=(x0, y0), xycoords="axes fraction",
-                arrowprops=dict(arrowstyle="-|>", color=color, lw=1.1, ls=ls,
-                                shrinkA=0, shrinkB=0, mutation_scale=9))
+def arrow(ax, x0, y0, x1, y1, color='#555555', ls='-'):
+    ax.annotate('', xy=(x1, y1), xytext=(x0, y0), arrowprops=dict(arrowstyle='-|>', color=color, lw=1.1, ls=ls, shrinkA=0, shrinkB=0, mutation_scale=9))
 
 
-def save(fig, out, name, fmt):
-    path = out / f"{name}.{fmt}"
-    fig.savefig(path)
-    plt.close(fig)
-    print("wrote", path)
+def canvas(h):
+    fig = plt.figure(figsize=(W, h)); ax = fig.add_axes([0, 0, 1, 1]); ax.set_xlim(0, W); ax.set_ylim(0, h); ax.axis('off'); return fig, ax
 
 
-# ==========================================================================
-# Figure 1 - study design
-# ==========================================================================
-def figure1(out, fmt):
-    fig = plt.figure(figsize=(PAGE_W, 4.6))
-    ax = fig.add_axes([0, 0, 1, 1]); ax.axis("off")
-    W, H, G = 0.30, 0.135, 0.035
-    xs = [0.02, 0.35, 0.68]
-    blue = dict(fc="#E8F0FA", ec=BLUE)
-    org = dict(fc="#FBE7DE", ec="#D9622B")
-    grn = dict(fc="#E5F5EE", ec="#2E9E6E")
-    neu = dict(fc="#F1EFEA", ec="#B9B4AA")
-    y0 = 0.82
-    box(ax, xs[0], y0, W, H, "HAM10000", "10,015 photos, 7,470 lesions\nVienna + Queensland", **blue)
-    box(ax, xs[1], y0, W, H, "BCN20000 (subset used)", "16,843 photos, 4,752 lesions\nHospital Clínic Barcelona", **org)
-    box(ax, xs[2], y0, W, H, "ISIC 2018 Task 3 test", "1,511 photos, 1,222 lesions\nheld-out; 79% HAM sources", **grn)
-    for x, t in zip(xs, ["A. Leakage benchmark", "B. Lesion-level diagnosis", "C. Cross-dataset"]):
-        ax.text(x + 0.02, 0.765, t, fontsize=8, weight="bold", va="center", color=INK,
-                bbox=dict(fc="white", ec="none", pad=1.5), zorder=5)
-    rows = [0.57, 0.38, 0.19]
-    colA = [("Two splits of HAM10000", "A2: random by photo\nB: by lesion"),
-            ("9 models", "shared recipe for 6; own settings\nfor FM6, GCAF, PanDerm"),
-            ("Result", "random − lesion test accuracy;\nstratified by leaked photos")]
-    colB = [("Swin-S 384, HAM + BCN", "single- vs multi-photo model;\nimage only"),
-            ("Read-outs per lesion", "1 photo | average | attention"),
-            ("Ablations", "no consistency loss\nno photo dropout")]
-    colC = [("Training source", "HAM | BCN | both"),
-            ("Test on all three sets", "HAM, BCN, ISIC 2018 by source"),
-            ("Result", "3 × 3 train/test matrix")]
-    for col, x, sty in [(colA, xs[0], blue), (colB, xs[1], neu), (colC, xs[2], org)]:
-        for (t, b), y in zip(col, rows):
-            box(ax, x, y, W, H, t, b, **sty)
-        for ya, yb in zip(rows[:-1], rows[1:]):
-            arrow(ax, x + W / 2, ya, x + W / 2, yb + H)
-    # data flow from sources
-    arrow(ax, xs[0] + 0.08, y0, xs[0] + 0.08, rows[0] + H)
-    arrow(ax, xs[0] + W * 0.85, y0, xs[1] + 0.05, rows[0] + H)
-    arrow(ax, xs[1] + W / 2, y0, xs[1] + W / 2, rows[0] + H)
-    arrow(ax, xs[1] + W * 0.85, y0, xs[2] + 0.05, rows[0] + H)
-    arrow(ax, xs[2] + W * 0.83, y0, xs[2] + W * 0.83, rows[0] + H, color="#2E9E6E", ls="--")
-    ax.text(0.5, 0.10, "Same rules throughout: model choice and early stopping on validation data only;\n"
-            "test labels never used for tuning; every run reported.",
-            ha="center", va="center", fontsize=7, color="#555")
-    save(fig, out, "figure1_study_design", fmt)
+def figure1():
+    """study design: which data train and test each part"""
+    fig, ax = canvas(4.55)
+    blue, org, grn, neu = dict(fc='#E8F0FA', ec=BLUE), dict(fc='#FBE7DE', ec='#D9622B'), dict(fc='#E5F5EE', ec=GREEN), dict(fc='#F5F3EF', ec='#B9B4AA')
+    X, w = [0.08, 2.24, 4.40], 2.02
+    box(ax, 0.08, 4.02, 6.34, 0.45, 'HAM10000', '10,015 photos, 7,470 lesions; Vienna and Queensland', **blue)
+    box(ax, 2.62, 3.42, 3.42, 0.45, 'BCN20000 (subset used)', '16,843 photos, 4,752 lesions; Barcelona', **org)
+    rows = [(2.20, 0.56), (1.48, 0.56), (0.84, 0.48)]; top = 3.10
+    text = [[('Training', 'HAM10000, split by photo\nor split by lesion'), ('Models', 'nine models,\nphoto and metadata'), ('Test', 'HAM10000 test set\nof the same split')],
+            [('Training', 'both datasets; one photo or\nseveral photos per lesion'), ('Model', 'Swin-S, photos only; read by one\nphoto, average or attention'), ('Test', 'HAM10000 and BCN20000\ntest sets')],
+            [('Training', 'HAM10000, BCN20000\nor both'), ('Model', 'Swin-S, photos only;\nseveral photos per lesion'), ('Test', 'HAM10000 and BCN20000\ntest sets')]]
+    for x, head, col in zip(X, ['A. Split by photo or by lesion', 'B. One photo or all photos', 'C. One dataset or both'], text):
+        box(ax, x, top - 0.28, w, 0.28, head, fc='#E3DFD6', ec='#B9B4AA')
+        for (t, b), (y, h) in zip(col, rows): box(ax, x, y, w, h, t, b, **neu)
+        arrow(ax, x + w / 2, rows[0][0], x + w / 2, rows[1][0] + rows[1][1]); arrow(ax, x + w / 2, rows[1][0], x + w / 2, rows[2][0] + rows[2][1])
+        arrow(ax, x + w / 2, 0.55, x + w / 2, rows[2][0], color=GREEN, ls='--')
+    for x in (1.09, 2.43, 6.23): arrow(ax, x, 4.02, x, top, color=BLUE)
+    for x in (3.45, 5.20): arrow(ax, x, 3.42, x, top, color='#D9622B')
+    box(ax, 0.08, 0.05, 6.34, 0.50, 'ISIC 2018 Task 3 test set (testing only)', '1,222 lesions: 906 from the HAM10000 sources, 316 from centres in Turkey, New Zealand, Sweden and Argentina', **grn)
+    return fig
 
 
-# ==========================================================================
-# Figure 2 - multi-photo lesion model
-# ==========================================================================
-def figure2(out, fmt):
-    fig = plt.figure(figsize=(PAGE_W, 3.0))
-    ax = fig.add_axes([0, 0, 1, 1]); ax.axis("off")
-    blue = dict(fc="#E8F0FA", ec=BLUE)
-    neu = dict(fc="#F1EFEA", ec="#B9B4AA")
-    for y, t in [(0.66, "Photo 1"), (0.47, "Photo 2"), (0.19, "Photo n")]:
-        box(ax, 0.05, y, 0.13, 0.12, t, **blue)
-        arrow(ax, 0.18, y + 0.06, 0.255, y + 0.06)
-    ax.text(0.115, 0.37, "⋮", ha="center", va="center", fontsize=12)
-    box(ax, 0.255, 0.16, 0.17, 0.66, "", **neu)
-    ax.text(0.34, 0.66, "Swin-S encoder", ha="center", fontsize=8, weight="bold")
-    ax.text(0.34, 0.47, "shared weights\n384 × 384 px\nImageNet-22k\npre-trained",
-            ha="center", va="center", fontsize=7, color="#444", linespacing=1.4)
-    ax.text(0.465, 0.49, "feature\n$f_i$", ha="center", va="center", fontsize=7, color="#444")
-    box(ax, 0.52, 0.64, 0.17, 0.17, "Photo head", "$p_1 \\ldots p_n$", **neu)
-    box(ax, 0.52, 0.18, 0.17, 0.20, "Gated attention", "weights $a_1 \\ldots a_n$\n$z = \\sum a_i f_i$", **neu)
-    box(ax, 0.75, 0.64, 0.20, 0.17, "Mean of photos", "$\\bar{p}$ = average of $p_i$", **neu)
-    box(ax, 0.75, 0.18, 0.20, 0.20, "Lesion head", "lesion prediction\n(7 classes)", **blue)
-    arrow(ax, 0.425, 0.62, 0.52, 0.72); arrow(ax, 0.425, 0.36, 0.52, 0.28)
-    arrow(ax, 0.69, 0.725, 0.75, 0.725); arrow(ax, 0.69, 0.28, 0.75, 0.28)
-    ax.text(0.02, 0.92, "Training: 1–min(n, 4) random photos\nTest: all n photos", fontsize=7,
-            color="#444", va="center")
-    ax.text(0.97, 0.92, "Loss = CE(lesion) + 0.5 CE(photo) + 0.5 KL($p_i$ ‖ $\\bar{p}$)", fontsize=7,
-            color="#C2501F", ha="right", va="center")
-    ax.text(0.5, 0.05, "Read-outs at test time: one random photo (fixed seed)  |  simple average $\\bar{p}$  |  "
-            "attention head", ha="center", fontsize=7, color="#555")
-    save(fig, out, "figure2_multiphoto_model", fmt)
+def figure2():
+    """multi-photo lesion model"""
+    fig, ax = canvas(2.75)
+    blue, neu = dict(fc='#E8F0FA', ec=BLUE), dict(fc='#F5F3EF', ec='#B9B4AA')
+    for y, t in ((1.78, 'Photo 1'), (1.30, 'Photo 2'), (0.55, 'Photo n')):
+        box(ax, 0.15, y, 0.85, 0.32, t, **blue); arrow(ax, 1.00, y + 0.16, 1.45, y + 0.16)
+    ax.text(0.575, 1.08, '⋮', ha='center', va='center', fontsize=12)
+    box(ax, 1.45, 0.45, 1.20, 1.75, '', **neu)
+    ax.text(2.05, 1.72, 'Swin-S encoder', ha='center', va='center', fontsize=8, weight='bold', zorder=3)
+    ax.text(2.05, 1.24, 'shared weights\n384 × 384 px\nImageNet-22k\npre-trained', ha='center', va='center', fontsize=7, color='#444444', linespacing=1.4, zorder=3)
+    ax.text(3.00, 1.33, 'features\n$f_1 \\ldots f_n$', ha='center', va='center', fontsize=7, color='#444444')
+    box(ax, 3.35, 1.68, 1.25, 0.50, 'Photo head', '$p_1 \\ldots p_n$', **neu); box(ax, 3.35, 0.42, 1.25, 0.62, 'Gated attention', 'weights $a_1 \\ldots a_n$\n$z = \\sum a_i f_i$', **neu)
+    box(ax, 5.05, 1.68, 1.32, 0.50, 'Mean of photos', '$\\bar{p}$ = average of $p_i$', **neu); box(ax, 5.05, 0.42, 1.32, 0.62, 'Lesion head', 'lesion prediction\n(7 classes)', **blue)
+    arrow(ax, 2.65, 1.62, 3.35, 1.93); arrow(ax, 2.65, 1.02, 3.35, 0.73); arrow(ax, 4.60, 1.93, 5.05, 1.93); arrow(ax, 4.60, 0.73, 5.05, 0.73)
+    ax.text(0.15, 2.52, 'Training: 1 to min(n, 4) random photos per lesion. Test: all n photos.', fontsize=7, color='#444444', va='center')
+    ax.text(6.37, 2.52, 'Loss = CE(lesion) + 0.5 CE(photo) + 0.5 KL($p_i$ ‖ $\\bar{p}$)', fontsize=7, color=ORANGE, ha='right', va='center')
+    ax.text(W / 2, 0.14, 'Read-outs at test time: one photo (expected over all photos of the lesion)  |  simple average $\\bar{p}$  |  attention', ha='center', va='center', fontsize=7, color='#444444')
+    return fig
 
 
-# ==========================================================================
-# Figure 3 - random vs lesion split, nine models
-# ==========================================================================
-def figure3(out, fmt):
-    order = sorted(TABLE8, key=lambda m: TABLE8[m][0] - TABLE8[m][2])
-    fig, ax = plt.subplots(figsize=(PAGE_W, 3.4))
-    for i, m in enumerate(order):
-        r, ri, l, li = TABLE8[m]
-        ax.plot([l, r], [i, i], color=GREY, lw=2.2, zorder=1, solid_capstyle="round")
-        ax.scatter(r, i, s=34, color=BLUE, zorder=3)
-        ax.scatter(l, i, s=34, color=GREY, zorder=3)
-        ax.scatter(li, i, s=34, facecolor="white", edgecolor=DARK, lw=1.1, zorder=4)
-        ax.text(1.005, i, f"+{r - l:.1f}", transform=ax.get_yaxis_transform(), va="center", fontsize=7)
-    ax.text(1.005, len(order) - 0.35, "Gap", transform=ax.get_yaxis_transform(), fontsize=7, color="#555")
-    ax.set_yticks(range(len(order))); ax.set_yticklabels(order)
-    ax.set_xlabel("Photo-level accuracy (%)")
-    ax.set_xlim(82, 94); ax.margins(y=0.04)
-    handles = [Line2D([], [], marker="o", ls="", mfc="white", mec=DARK, label="Lesion split, ISIC 2018 (held-out)"),
-               Line2D([], [], marker="o", ls="", color=GREY, label="Lesion split, own test"),
-               Line2D([], [], marker="o", ls="", color=BLUE, label="Random split, own test (36% leaked)")]
-    ax.legend(handles=handles, loc="lower center", bbox_to_anchor=(0.5, 1.0), ncol=3, handletextpad=0.3)
-    save(fig, out, "figure3_random_vs_lesion_split", fmt)
+def figure3():
+    """random photo split against lesion split, nine models"""
+    M = pd.read_csv(ST + 'partA_metrics_per_model.csv'); M = M[M.model != 'PanDerm-B (384 px)']
+    v = lambda m, s, t: M[(M.model == m) & (M.split == s) & (M.test == t)].acc.iloc[0]
+    ms = sorted(M.model.unique(), key=lambda m: v(m, 'A2', 'own test') - v(m, 'B', 'own test')); fig, ax = plt.subplots(figsize=(W, 3.1))
+    for i, m in enumerate(ms):
+        r, l, li = v(m, 'A2', 'own test'), v(m, 'B', 'own test'), v(m, 'B', 'ISIC 2018')
+        ax.plot([l, r], [i, i], color='#D5D2CB', lw=2.2, zorder=1, solid_capstyle='round')
+        ax.scatter(r, i, s=32, color=BLUE, zorder=3); ax.scatter(l, i, s=30, color=DARK, marker='s', zorder=3); ax.scatter(li, i, s=34, facecolor='white', edgecolor=INK, lw=1.1, marker='D', zorder=4)
+        ax.text(1.01, i, f'+{r - l:.1f}', transform=ax.get_yaxis_transform(), va='center', fontsize=7)
+    ax.text(1.01, len(ms) - 0.3, 'Gap', transform=ax.get_yaxis_transform(), fontsize=7, color='#555555')
+    ax.set_yticks(range(len(ms))); ax.set_yticklabels(ms); ax.set_xlabel('Photo-level accuracy (%)'); ax.set_xlim(82, 94); ax.margins(y=0.06); ax.grid(axis='x', color='#ECEAE5', lw=0.6, zorder=0); ax.set_axisbelow(True)
+    h = [Line2D([], [], marker='D', ls='', mfc='white', mec=INK, label='Lesion split, ISIC 2018'), Line2D([], [], marker='s', ls='', color=DARK, label='Lesion split, own test'), Line2D([], [], marker='o', ls='', color=BLUE, label='Random photo split, own test')]
+    ax.legend(handles=h, loc='lower center', bbox_to_anchor=(0.45, 1.0), ncol=3, handletextpad=0.3)
+    return fig
 
 
-# ==========================================================================
-# Figure 4 - accuracy by stratum, six models
-# ==========================================================================
-def figure4(out, fmt):
-    fig, ax = plt.subplots(figsize=(PAGE_W, 3.2))
-    rng = np.random.default_rng(1)
-    groups = [  # (x, column index in TABLE10, colour)
-        (0.0, 0, BLUE), (0.42, 1, DARK),
-        (1.0, 2, BLUE), (1.42, 3, DARK),
-        (2.2, 4, BLUE)]
-    for x, col, c in groups:
-        vals = np.array([v[col] for v in TABLE10.values()])
-        ax.scatter(x + rng.uniform(-0.09, 0.09, len(vals)), vals, s=16, color=c, zorder=3)
-        m = vals.mean()
-        ax.plot([x - 0.15, x + 0.15], [m, m], color=INK, lw=1.8, zorder=4)
-        ax.text(x + 0.18, m, f"{m:.1f}", va="center", fontsize=7)
-    ax.set_xticks([0.21, 1.21, 2.2])
-    ax.set_xticklabels(["Photos of single-photo\nlesions\nA2: 817 | B: 773",
-                        "Multi-photo lesions,\nno photo of the lesion in training\nA2: 143 | B: 670",
-                        "Multi-photo lesions,\nanother photo in training (A2 only)\nA2: 543"])
-    ax.tick_params(axis="x", length=0)
-    ax.set_ylabel("Photo-level test accuracy (%)")
-    ax.set_xlim(-0.35, 2.65); ax.margins(y=0.06)
-    ax.legend(handles=[Line2D([], [], marker="o", ls="", color=BLUE, label="Random photo split (A2)"),
-                       Line2D([], [], marker="o", ls="", color=DARK, label="Lesion split (B)")],
-              loc="lower right")
-    save(fig, out, "figure4_accuracy_by_stratum", fmt)
+def figure4():
+    """accuracy by leakage stratum: six models and their mean with a lesion-level 95% CI"""
+    D = pd.read_csv(ST + 'partA_gap_decomposition.csv'); fig, ax = plt.subplots(figsize=(W, 2.9)); fig.subplots_adjust(left=0.085, right=0.995, top=0.9, bottom=0.19)
+    six = ['ResNet-50', 'EfficientNet-B3', 'EfficientNetV2-S', 'Swin-S', 'GCAF-DermNet', 'PanDerm-B (224 px)']; Q = lambda m, q: D[(D.models == m) & (D.quantity == q)].iloc[0]
+    for x, q, c, mk in ((0.0, 'random split: single-photo lesions', BLUE, 'o'), (0.6, 'lesion split: single-photo lesions', DARK, 's'), (1.45, 'random split: multi-photo, not leaked', BLUE, 'o'),
+                        (2.05, 'lesion split: multi-photo', DARK, 's'), (2.95, 'random split: multi-photo, leaked', BLUE, 'o')):
+        v = np.sort([Q(m, q).estimate for m in six]); ax.scatter(x + np.linspace(-0.24, -0.04, 6), v, s=13, color=c, marker=mk, alpha=0.45, lw=0, zorder=3)
+        r = Q('mean of six models', q); ax.errorbar(x + 0.07, r.estimate, yerr=[[r.estimate - r.ci_lo], [r.ci_hi - r.estimate]], fmt=mk, ms=5.5, color=c, elinewidth=1.4, capsize=3, zorder=4)
+        ax.text(x + 0.135, r.estimate, f'{r.estimate:.1f}', va='center', fontsize=7, color=INK, bbox=dict(fc='white', ec='none', pad=0.6), zorder=2)
+    ax.set_xticks([0.3, 1.75, 2.95]); ax.set_xticklabels(['Single-photo lesions\n817 | 773 photos', 'Multi-photo lesions, no other photo in training\n143 | 670 photos', 'Multi-photo lesions, another\nphoto in training; 543 photos'])
+    ax.tick_params(axis='x', length=0); ax.set_ylabel('Photo-level test accuracy (%)'); ax.set_xlim(-0.4, 3.35); ax.set_ylim(69, 98); ax.set_yticks(range(70, 100, 5)); ax.grid(axis='y', color='#ECEAE5', lw=0.6, zorder=0); ax.set_axisbelow(True)
+    h = [Line2D([], [], marker='o', ls='-', color=BLUE, label='Random photo split'), Line2D([], [], marker='s', ls='-', color=DARK, label='Lesion split'), Line2D([], [], marker='o', ls='', color='#777777', alpha=0.5, ms=3.5, mew=0, label='single models')]
+    ax.legend(handles=h, loc='lower center', bbox_to_anchor=(0.5, 1.0), ncol=3, handletextpad=0.4)
+    return fig
 
 
-# ==========================================================================
-# Figure 5 - four read-outs on three test sets
-# ==========================================================================
-def load_seeds(path):
-    d = defaultdict(list)
-    with open(path, newline="", encoding="utf-8") as f:
-        for row in csv.DictReader(f):
-            d[(row["test"].strip(), row["arm"].strip())].append(float(row["accuracy"]))
-    return d
+def figure5():
+    """read-outs of the single-photo and the multi-photo model on three test sets"""
+    S = pd.read_csv(ST + 'partB_seed_sd.csv'); fig, axes = plt.subplots(1, 3, figsize=(W, 2.55)); fig.subplots_adjust(wspace=0.36, bottom=0.27, top=0.9, left=0.08, right=0.995)
+    arms = [('One photo (single-photo model)', '#9A958B', 'o'), ('Average (single-photo model)', DARK, 's'), ('One photo (multi-photo model)', '#8FB3E3', 'o'), ('Average (multi-photo model)', BLUE, 's'), ('Attention (multi-photo model)', '#123F7E', '^')]
+    for k, (ax, (s, lab, n)) in enumerate(zip(axes, SETS)):
+        for i, (a, c, mk) in enumerate(arms):
+            x = i + (0.35 if i > 1 else 0); r = S[(S.arm == a) & (S.test_set == s)].iloc[0]; v = np.sort([float(t) for t in r.per_seed.split()])
+            ax.scatter(x + np.linspace(-0.2, 0.2, len(v)), v, s=11, color=c, marker=mk, lw=0, zorder=3); ax.plot([x - 0.34, x + 0.34], [r.acc_mean] * 2, color=INK, lw=1.2, zorder=2)
+        ax.set_xticks([0, 1, 2.35, 3.35, 4.35]); ax.set_xticklabels(['One', 'Avg.', 'One', 'Avg.', 'Att.']); ax.set_xlim(-0.55, 4.9); ax.margins(y=0.1); ax.tick_params(axis='x', length=0)
+        ax.set_title(f'{lab} (n = {n:,})', fontsize=8); ax.axvline(1.675, color='#DDDDDD', lw=0.8, zorder=0); ax.set_yticks(((89, 89.5, 90, 90.5), (72, 73, 74, 75, 76), (89.5, 90, 90.5, 91, 91.5))[k])
+        for x, t in ((0.5, 'single-photo\nmodel'), (3.35, 'multi-photo\nmodel')): ax.text(x, -0.15, t, transform=ax.get_xaxis_transform(), ha='center', va='top', fontsize=7, color='#444444')
+        ax.text(-0.06, 1.045, 'abc'[k], transform=ax.transAxes, fontsize=9, weight='bold', ha='right')
+    axes[0].set_ylabel('Lesion-level accuracy (%)')
+    return fig
 
 
-def figure5(out, fmt, seeds_csv=None):
-    seeds = load_seeds(seeds_csv) if seeds_csv else None
-    fig, axes = plt.subplots(1, 3, figsize=(PAGE_W, 2.6))
-    rng = np.random.default_rng(2)
-    for k, (ax, t) in enumerate(zip(axes, TESTS)):
-        for i, arm in enumerate(ARMS):
-            if seeds:
-                v = np.array(seeds[(t, arm)])
-                ax.scatter(i + rng.uniform(-0.1, 0.1, len(v)), v, s=14, color=ARM_COL[arm], zorder=3)
-                m = v.mean()
-            else:
-                m, sd = S1[(t, arm)]
-                ax.errorbar(i, m, yerr=sd, fmt="none", ecolor=ARM_COL[arm], elinewidth=1.4, capsize=2.5, zorder=2)
-            ax.plot([i - 0.2, i + 0.2], [m, m], color=INK, lw=1.8, zorder=4)
-        ax.axvline(1.5, color="#DDDDDD", lw=0.8, zorder=0)
-        ax.set_xticks(range(4)); ax.set_xticklabels([ARM_LABEL[a] for a in ARMS])
-        ax.set_xlim(-0.5, 3.5); ax.margins(y=0.1)
-        ax.set_title(f"{t} test ({N_LES[t]:,} lesions)" if t != "ISIC 2018" else f"ISIC 2018 ({N_LES[t]:,} lesions)",
-                     fontsize=8)
-        ax.text(0.5, -0.17, "single-photo", transform=ax.get_xaxis_transform(), ha="center", fontsize=7, color="#777")
-        ax.text(2.5, -0.17, "multi-photo", transform=ax.get_xaxis_transform(), ha="center", fontsize=7, color="#777")
-        ax.text(-0.2, 1.08, "abc"[k], transform=ax.transAxes, fontsize=10, weight="bold")
-    axes[0].set_ylabel("Lesion-level accuracy (%)")
-    if not seeds:
-        fig.text(0.5, -0.06, "Black tick: mean of 5 seeds; bar: ± seed SD (Supplementary Table S1). "
-                 "Use --seeds to plot individual seeds.", ha="center", fontsize=7, color="#777")
-    fig.subplots_adjust(wspace=0.42, bottom=0.2)
-    save(fig, out, "figure5_readouts", fmt)
+def figure6():
+    """all 39 paired comparisons with lesion-level 95% CIs"""
+    C = pd.read_csv(ST + 'partB_paired_comparisons.csv'); C = C[(C.lesions == 'all') & (C.metric == 'acc')]
+    top = [('A. All vs one photo (single-photo model)', 'All photos vs one photo,\nsingle-photo model'), ('A. All vs one photo (multi-photo model)', 'All photos vs one photo,\nmulti-photo model'),
+           ('B. Multi- vs single-photo training (average)', 'Multi- vs single-photo\ntraining, average'), ('B. Multi-photo attention vs single-photo average', 'Multi-photo attention vs\nsingle-photo average'), ('C. Attention vs average (same model)', 'Attention vs average,\nmulti-photo model')]
+    mid = [('E. Consistency loss (attention)', 'Consistency loss, attention'), ('E. Consistency loss (average)', 'Consistency loss, average'), ('E. Photo dropout (attention)', 'Photo dropout, attention'), ('E. Photo dropout (average)', 'Photo dropout, average')]
+    low = [('D. Both vs HAM-only (attention)', 'Both vs HAM10000 only,\nattention'), ('D. Both vs HAM-only (average)', 'Both vs HAM10000 only,\naverage'), ('D. Both vs BCN-only (attention)', 'Both vs BCN20000 only,\nattention'), ('D. Both vs BCN-only (average)', 'Both vs BCN20000 only,\naverage')]
+    fig, axes = plt.subplots(3, 1, figsize=(W, 6.0), gridspec_kw=dict(height_ratios=[5, 4, 4], hspace=0.4)); fig.subplots_adjust(left=0.25, right=0.985, top=0.935, bottom=0.07)
+    for k, (ax, rows, lim, t) in enumerate(zip(axes, (top, mid, low), ((-3, 4), (-3, 4), (-2, 20)), ('Read-outs and training mode (5 seeds per arm)', 'Ablations (2 seeds per arm)', 'Training data (5 seeds vs 3 seeds)'))):
+        n = len(rows)
+        for i, (key, _) in enumerate(rows):
+            for j, (s, _, _) in enumerate(SETS):
+                r = C[(C.comparison == key) & (C.test_set == s)].iloc[0]; y = n - 1 - i + (0.27, 0, -0.27)[j]; c = TEST_COL[s]
+                ax.hlines(y, r.ci_lo, r.ci_hi, color=c, lw=1.4); ax.plot(r['diff'], y, TEST_MARK[s], ms=4.6, mfc=c if r.p_holm < 0.05 else 'white', mec=c, mew=1.2, zorder=3)
+        ax.axvline(0, color='#6f6e69', lw=0.8, zorder=0); ax.set_yticks(range(n)); ax.set_yticklabels([l for _, l in rows][::-1]); ax.set_ylim(-0.55, n - 0.45); ax.set_xlim(*lim); ax.tick_params(axis='y', length=0); ax.set_title(t, fontsize=8)
+        ax.grid(axis='x', color='#ECEAE5', lw=0.6); ax.set_axisbelow(True); ax.text(-0.31, 1.04, 'abc'[k], transform=ax.transAxes, fontsize=9, weight='bold')
+    axes[2].set_xlabel('Difference in lesion-level accuracy, first arm minus second arm (points)')
+    h = [Line2D([], [], color=TEST_COL[s], marker=TEST_MARK[s], lw=1.5, ms=5, label=l) for s, l, _ in SETS] + [Line2D([], [], color='#6f6e69', marker='o', lw=0, ms=5, label='significant after Holm'), Line2D([], [], color='#6f6e69', marker='o', mfc='white', lw=0, ms=5, label='not significant')]
+    fig.legend(handles=h, loc='upper center', bbox_to_anchor=(0.5, 1.005), ncol=5, handletextpad=0.4, columnspacing=1.2)
+    return fig
 
 
-# ==========================================================================
-# Figure 7 - cross-dataset train/test matrix
-# ==========================================================================
-def figure7(out, fmt):
-    fig, ax = plt.subplots(figsize=(4.8, 3.6))
-    rows = list(TABLE16)
-    acc = np.array([[c[0] for c in TABLE16[r]] for r in rows])
-    im = ax.imshow(acc, cmap="Blues", vmin=55, vmax=95, aspect="auto")
+def figure7():
+    """train/test matrix, simple average"""
+    C = pd.read_csv(ST + 'partB_bootstrap_CI_per_arm.csv'); fig, ax = plt.subplots(figsize=(W, 2.75))
+    rows = [('HAM-only, average', 'HAM10000 only\n(3 seeds)'), ('BCN-only, average', 'BCN20000 only\n(3 seeds)'), ('Average (multi-photo model)', 'HAM10000 and\nBCN20000 (5 seeds)')]
+    cols = [('ham_test', 'all', 'HAM10000 test\n(1,067 lesions)'), ('bcn_test', 'all', 'BCN20000 test\n(679 lesions)'), ('isic2018', 'HAM10000 sources', 'ISIC 2018, HAM10000\nsources (906 lesions)'), ('isic2018', 'external', 'ISIC 2018, external\n(316 lesions)')]
+    A = np.array([[C[(C.arm == a) & (C.test_set == t) & (C.lesions == l)][['acc', 'f1']].iloc[0].values for t, l, _ in cols] for a, _ in rows]); im = ax.imshow(A[:, :, 0], cmap='Blues', vmin=55, vmax=95, aspect='auto')
     for i in range(3):
-        for j in range(3):
-            a, f1 = TABLE16[rows[i]][j]
-            col = "white" if a > 80 else INK
-            ax.text(j, i - 0.12, f"{a:.2f}", ha="center", va="center", fontsize=9, color=col)
-            ax.text(j, i + 0.22, f"F1 {f1:.3f}", ha="center", va="center", fontsize=7, color=col)
-    for (i, j) in UNSEEN:
-        ax.add_patch(Rectangle((j - 0.47, i - 0.47), 0.94, 0.94, fill=False, ec="#C2501F", lw=2.2))
-    ax.set_xticks(range(3)); ax.set_xticklabels([f"{t}\n({N_LES[t]:,} lesions)" for t in TESTS])
-    ax.xaxis.set_ticks_position("top"); ax.xaxis.set_label_position("top")
-    ax.set_yticks(range(3)); ax.set_yticklabels(rows)
-    ax.set_xlabel("Tested on"); ax.set_ylabel("Trained on")
-    ax.tick_params(length=0)
-    for s in ax.spines.values():
-        s.set_visible(False)
-    cb = fig.colorbar(im, ax=ax, fraction=0.05, pad=0.03)
-    cb.set_label("Lesion-level accuracy (%)")
-    fig.text(0.02, 0.05, "Orange outline: test on the dataset not used in training", fontsize=7, color="#777")
-    save(fig, out, "figure7_train_test_matrix", fmt)
+        for j in range(4):
+            c = 'white' if A[i, j, 0] > 80 else INK; ax.text(j, i - 0.12, f'{A[i, j, 0]:.1f}', ha='center', va='center', fontsize=9, color=c); ax.text(j, i + 0.22, f'F1 {A[i, j, 1]:.2f}', ha='center', va='center', fontsize=7, color=c)
+    for i, j in ((0, 1), (0, 3), (1, 0), (1, 2), (1, 3), (2, 3)): ax.add_patch(Rectangle((j - 0.47, i - 0.46), 0.94, 0.92, fill=False, ec=ORANGE, lw=2.0))
+    ax.set_xticks(range(4)); ax.set_xticklabels([c for _, _, c in cols]); ax.xaxis.set_ticks_position('top'); ax.xaxis.set_label_position('top'); ax.set_yticks(range(3)); ax.set_yticklabels([r for _, r in rows]); ax.set_xlabel('Tested on'); ax.set_ylabel('Trained on'); ax.tick_params(length=0)
+    for s in ax.spines.values(): s.set_visible(False)
+    cb = fig.colorbar(im, ax=ax, fraction=0.04, pad=0.02, ticks=[60, 70, 80, 90]); cb.set_label('Lesion-level accuracy (%)'); cb.outline.set_visible(False)
+    ax.legend(handles=[Rectangle((0, 0), 1, 1, fill=False, ec=ORANGE, lw=2.0, label='test centre contributed no training data')], loc='upper center', bbox_to_anchor=(0.5, -0.02))
+    return fig
 
 
-# ==========================================================================
-# Figure 8 - confusion matrices of the final model
-# ==========================================================================
-def confusion_from_predictions(path):
-    """Row-normalised % confusion per test set, averaged over seeds."""
-    counts = defaultdict(lambda: defaultdict(lambda: np.zeros((7, 7))))
-    with open(path, newline="", encoding="utf-8") as f:
-        for row in csv.DictReader(f):
-            t, s = row["test"].strip(), row["seed"].strip()
-            counts[t][s][CLASSES.index(row["true"].strip()), CLASSES.index(row["pred"].strip())] += 1
-    cms = {}
-    for t in TESTS:
-        per_seed = [c / np.maximum(c.sum(1, keepdims=True), 1) * 100 for c in counts[t].values()]
-        cms[t] = np.mean(per_seed, axis=0)
-    return cms
-
-
-def figure8(out, fmt, predictions=None):
-    cms = confusion_from_predictions(predictions) if predictions else \
-        {t: np.array(v, float) for t, v in CM_PUBLISHED.items()}
-    fig, axes = plt.subplots(1, 3, figsize=(PAGE_W, 2.8), gridspec_kw={"wspace": 0.55})
-    for ax, t in zip(axes, TESTS):
-        cm = cms[t]
-        ax.imshow(cm, cmap="Blues", vmin=0, vmax=100)
+def figure8():
+    """row-normalised confusion matrices of the final model, mean over five seeds"""
+    fig, axes = plt.subplots(1, 3, figsize=(W, 2.6), gridspec_kw={'wspace': 0.62})
+    for k, (ax, (s, lab, _)) in enumerate(zip(axes, SETS)):
+        cms = []
+        for sd in range(5):
+            z = np.load(f'paper_results/predictions/main_s{sd}_{s}.npz', allow_pickle=True); y, p = z['y'], z['P_avg'].argmax(1); cm = np.zeros((7, 7)); np.add.at(cm, (y, p), 1); cms.append(cm / cm.sum(1, keepdims=True) * 100)
+        cm = np.mean(cms, 0); n = np.bincount(y, minlength=7); ax.imshow(cm, cmap='Blues', vmin=0, vmax=100)
         for i in range(7):
             for j in range(7):
-                v = cm[i, j]
-                if round(v) >= 1:
-                    ax.text(j, i, f"{v:.0f}", ha="center", va="center", fontsize=6.5,
-                            color="white" if v > 55 else INK)
-        ax.set_xticks(range(7)); ax.set_xticklabels(CLASSES, rotation=90)
-        ax.set_yticks(range(7)); ax.set_yticklabels([f"{c} ({n})" for c, n in zip(CLASSES, CLASS_N[t])])
-        ax.tick_params(length=0)
-        for s in ax.spines.values():
-            s.set_visible(False)
-        ax.set_title(f"{t} test" if t != "ISIC 2018" else t, fontsize=8)
-    axes[0].set_ylabel("True class (lesions)")
-    axes[1].set_xlabel("Predicted class")
-    save(fig, out, "figure8_confusion_matrices", fmt)
+                if round(cm[i, j]) >= 1: ax.text(j, i, f'{cm[i, j]:.0f}', ha='center', va='center', fontsize=7, color='white' if cm[i, j] > 55 else INK)
+        ax.set_xticks(range(7)); ax.set_xticklabels(CL, rotation=90); ax.set_yticks(range(7)); ax.set_yticklabels([f'{c} ({m})' for c, m in zip(CL, n)]); ax.tick_params(length=0)
+        for sp in ax.spines.values(): sp.set_visible(False)
+        ax.set_title(lab, fontsize=8); ax.text(-0.52, 1.04, 'abc'[k], transform=ax.transAxes, fontsize=9, weight='bold')
+    axes[0].set_ylabel('True class (lesions)'); axes[1].set_xlabel('Predicted class')
+    return fig
 
 
-# ==========================================================================
-def main():
+FIGS = {1: (figure1, 'figure1_study_design'), 2: (figure2, 'figure2_multiphoto_model'), 3: (figure3, 'figure3_random_vs_lesion_split'), 4: (figure4, 'figure4_accuracy_by_stratum'),
+        5: (figure5, 'figure5_readouts'), 6: (figure6, 'figure6_paired_comparisons'), 7: (figure7, 'figure7_train_test_matrix'), 8: (figure8, 'figure8_confusion_matrices')}
+
+if __name__ == '__main__':
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("--out", default=None, help="output folder (default: figures/ next to this script)")
-    p.add_argument("--format", default="png", choices=["png", "svg", "pdf"])
-    p.add_argument("--seeds", default=None, help="CSV of per-seed accuracies for Figure 5")
-    p.add_argument("--predictions", default=None, help="CSV of per-lesion predictions for Figure 8")
-    a = p.parse_args()
-    out = Path(a.out) if a.out else Path(__file__).resolve().parent / "figures"
-    out.mkdir(parents=True, exist_ok=True)
-    figure1(out, a.format); figure2(out, a.format); figure3(out, a.format); figure4(out, a.format)
-    figure5(out, a.format, a.seeds); figure7(out, a.format)
-    figure8(out, a.format, a.predictions)
-
-
-if __name__ == "__main__":
-    main()
+    p.add_argument('--root', default='.'); p.add_argument('--out', default='figures'); p.add_argument('--format', default='png', choices=['png', 'svg', 'pdf']); p.add_argument('--only', type=int, nargs='*')
+    a = p.parse_args(); os.chdir(a.root); os.makedirs(a.out, exist_ok=True)
+    for k in a.only or FIGS:
+        f, name = FIGS[k]; fig = f(); path = os.path.join(a.out, f'{name}.{a.format}'); fig.savefig(path); plt.close(fig); print('wrote', path)

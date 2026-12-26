@@ -1,29 +1,33 @@
 group,lesions,n,arm,acc,lo,hi
-HAM10000 sources,all,906,"HAM10000 only, attention",90.103,,
-HAM10000 sources,all,906,"Multi-photo model, attention",91.7,,
-HAM10000 sources,all,906,"Multi-photo model, average",91.589,,
-HAM10000 sources,all,906,"HAM10000 only, average",90.14,,
-HAM10000 sources,all,906,"BCN20000 only, attention",85.173,,
-HAM10000 sources,all,906,"DIFF Multi-photo model, attention - HAM10000 only, attention",1.597,0.471,2.745
-HAM10000 sources,all,906,"DIFF Multi-photo model, average - HAM10000 only, average",1.45,0.309,2.612
-HAM10000 sources,without flagged,814,"HAM10000 only, attention",90.622,,
-HAM10000 sources,without flagged,814,"Multi-photo model, attention",92.113,,
-HAM10000 sources,without flagged,814,"Multi-photo model, average",91.892,,
-HAM10000 sources,without flagged,814,"HAM10000 only, average",90.663,,
-HAM10000 sources,without flagged,814,"BCN20000 only, attention",84.93,,
-HAM10000 sources,without flagged,814,"DIFF Multi-photo model, attention - HAM10000 only, attention",1.491,0.278,2.752
-HAM10000 sources,without flagged,814,"DIFF Multi-photo model, average - HAM10000 only, average",1.229,0.008,2.506
-external,all,316,"HAM10000 only, attention",83.228,,
-external,all,316,"Multi-photo model, attention",88.544,,
-external,all,316,"Multi-photo model, average",88.354,,
-external,all,316,"HAM10000 only, average",83.017,,
-external,all,316,"BCN20000 only, attention",76.477,,
-external,all,316,"DIFF Multi-photo model, attention - HAM10000 only, attention",5.316,3.143,7.7
-external,all,316,"DIFF Multi-photo model, average - HAM10000 only, average",5.338,2.975,7.869
-external,without flagged,313,"HAM10000 only, attention",83.067,,
-external,without flagged,313,"Multi-photo model, attention",88.435,,
-external,without flagged,313,"Multi-photo model, average",88.243,,
-external,without flagged,313,"HAM10000 only, average",82.854,,
-external,without flagged,313,"BCN20000 only, attention",76.358,,
-external,without flagged,313,"DIFF Multi-photo model, attention - HAM10000 only, attention",5.367,3.195,7.668
-external,without flagged,313,"DIFF Multi-photo model, average - HAM10000 only, average",5.389,3.003,7.923
+HAM10000 sources,all,906,"HAM10000 only, attention",90.10303,,
+HAM10000 sources,all,906,"Multi-photo model, attention",91.699776,,
+HAM10000 sources,all,906,"Multi-photo model, average",91.5894,,
+HAM10000 sources,all,906,"HAM10000 only, average",90.1398,,
+HAM10000 sources,all,906,"BCN20000 only, attention",85.17292,,
+HAM10000 sources,all,906,"BCN20000 only, average",84.878586,,
+HAM10000 sources,all,906,"DIFF Multi-photo model, attention - HAM10000 only, attention",1.596755,0.470741,2.744663
+HAM10000 sources,all,906,"DIFF Multi-photo model, average - HAM10000 only, average",1.449603,0.309044,2.612221
+HAM10000 sources,without flagged,814,"HAM10000 only, attention",90.62245,,
+HAM10000 sources,without flagged,814,"Multi-photo model, attention",92.11303,,
+HAM10000 sources,without flagged,814,"Multi-photo model, average",91.8919,,
+HAM10000 sources,without flagged,814,"HAM10000 only, average",90.66338,,
+HAM10000 sources,without flagged,814,"BCN20000 only, attention",84.93039,,
+HAM10000 sources,without flagged,814,"BCN20000 only, average",84.56183,,
+HAM10000 sources,without flagged,814,"DIFF Multi-photo model, attention - HAM10000 only, attention",1.490587,0.278455,2.751839
+HAM10000 sources,without flagged,814,"DIFF Multi-photo model, average - HAM10000 only, average",1.228511,0.00819,2.506137
+external,all,316,"HAM10000 only, attention",83.227844,,
+external,all,316,"Multi-photo model, attention",88.544304,,
+external,all,316,"Multi-photo model, average",88.35442,,
+external,all,316,"HAM10000 only, average",83.01688,,
+external,all,316,"BCN20000 only, attention",76.47679,,
+external,all,316,"BCN20000 only, average",75.31646,,
+external,all,316,"DIFF Multi-photo model, attention - HAM10000 only, attention",5.316454,3.143466,7.700419
+external,all,316,"DIFF Multi-photo model, average - HAM10000 only, average",5.337554,2.974683,7.869202
+external,without flagged,313,"HAM10000 only, attention",83.0671,,
+external,without flagged,313,"Multi-photo model, attention",88.43451,,
+external,without flagged,313,"Multi-photo model, average",88.24281,,
+external,without flagged,313,"HAM10000 only, average",82.8541,,
+external,without flagged,313,"BCN20000 only, attention",76.35783,,
+external,without flagged,313,"BCN20000 only, average",75.18637,,
+external,without flagged,313,"DIFF Multi-photo model, attention - HAM10000 only, attention",5.367404,3.194892,7.667738
+external,without flagged,313,"DIFF Multi-photo model, average - HAM10000 only, average",5.388713,3.003186,7.923329

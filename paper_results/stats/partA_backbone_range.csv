@@ -1,0 +1,3 @@
+test,best,best_acc,worst,worst_acc,range_points,ci_lo,ci_hi
+"lesion split, own test",Swin-S,86.740587,FM6,84.707785,2.032802,0.419258,3.665533
+ISIC 2018,Swin-S,86.63137,ResNet-50,82.969336,3.662034,1.909838,5.421894

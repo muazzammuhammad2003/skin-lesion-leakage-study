@@ -1,0 +1,39 @@
+model,split,test,seeds,source,acc,macro_f1,balanced_acc,mel_recall,mel_auc
+ResNet-50,A2,own test,3,per-photo predictions,88.400976,0.817303,82.163709,74.251497,0.956913
+ResNet-50,A2,ISIC 2018,3,per-photo predictions,83.123759,0.741769,71.692566,60.623782,0.914537
+ResNet-50,B,own test,3,per-photo predictions,85.008085,0.761368,76.747536,65.263158,0.926635
+ResNet-50,B,ISIC 2018,3,per-photo predictions,82.969336,0.72393,70.410185,57.699805,0.917004
+DenseNet-121,A2,own test,3,training log,91.44,0.873933,85.906667,74.65,
+DenseNet-121,A2,ISIC 2018,3,training log,84.886667,0.762267,71.963333,60.036667,
+DenseNet-121,B,own test,3,training log,86.323333,0.784833,76.013333,59.123333,
+DenseNet-121,B,ISIC 2018,3,training log,85.64,0.775133,73.33,61.21,
+EfficientNet-B3,A2,own test,3,per-photo predictions,91.616766,0.878745,86.763577,78.842315,0.966934
+EfficientNet-B3,A2,ISIC 2018,3,per-photo predictions,86.101919,0.782077,75.308801,68.421053,0.930844
+EfficientNet-B3,B,own test,3,per-photo predictions,85.654886,0.783613,77.926895,61.052632,0.922617
+EfficientNet-B3,B,ISIC 2018,3,per-photo predictions,86.057798,0.775991,75.291317,66.666667,0.922659
+EfficientNetV2-S,A2,own test,3,per-photo predictions,92.636948,0.888789,88.937957,81.836327,0.971899
+EfficientNetV2-S,A2,ISIC 2018,3,per-photo predictions,84.910655,0.781404,75.488293,64.912281,0.927193
+EfficientNetV2-S,B,own test,3,per-photo predictions,86.486486,0.788506,77.675619,61.052632,0.939402
+EfficientNetV2-S,B,ISIC 2018,3,per-photo predictions,86.388705,0.793351,76.513286,64.912281,0.930025
+ConvNeXt-S,A2,own test,3,training log,91.946667,0.883833,89.406667,82.633333,
+ConvNeXt-S,A2,ISIC 2018,3,training log,85.926667,0.802133,78.633333,71.54,
+ConvNeXt-S,B,own test,3,per-photo predictions,85.354585,0.786245,78.673326,69.298246,0.932937
+ConvNeXt-S,B,ISIC 2018,3,per-photo predictions,86.344584,0.79071,77.443595,74.074074,0.935833
+Swin-S,A2,own test,3,per-photo predictions,91.705478,0.879339,89.249862,80.03992,0.972002
+Swin-S,A2,ISIC 2018,3,per-photo predictions,86.587249,0.806392,79.588635,72.709552,0.950234
+Swin-S,B,own test,3,per-photo predictions,86.740587,0.807993,81.056255,72.105263,0.952959
+Swin-S,B,ISIC 2018,3,per-photo predictions,86.63137,0.808037,78.446185,75.633528,0.956169
+FM6,A2,own test,3,per-photo predictions,91.328454,0.867792,86.351107,76.247505,0.958932
+FM6,A2,ISIC 2018,3,per-photo predictions,83.476726,0.741295,70.936295,60.038986,0.91572
+FM6,B,own test,3,per-photo predictions,84.707785,0.750166,72.007999,59.473684,0.922685
+FM6,B,ISIC 2018,3,per-photo predictions,84.425325,0.751603,72.404738,63.157895,0.935645
+GCAF-DermNet,A2,own test,3,per-photo predictions,91.173209,0.878569,88.412106,81.836327,0.958853
+GCAF-DermNet,A2,ISIC 2018,3,per-photo predictions,85.550408,0.791613,77.256032,74.853801,0.92574
+GCAF-DermNet,B,own test,3,per-photo predictions,86.186186,0.798471,79.067707,71.578947,0.930271
+GCAF-DermNet,B,ISIC 2018,3,per-photo predictions,85.771013,0.791874,76.883435,73.684211,0.935284
+PanDerm-B (224 px),A2,own test,3,per-photo predictions,90.374806,0.868647,87.582904,80.838323,0.960314
+PanDerm-B (224 px),A2,ISIC 2018,3,per-photo predictions,84.998897,0.779813,75.782117,71.929825,0.931457
+PanDerm-B (224 px),B,own test,3,per-photo predictions,85.215985,0.781252,76.391416,68.596491,0.936859
+PanDerm-B (224 px),B,ISIC 2018,3,per-photo predictions,84.954776,0.778995,76.165243,73.684211,0.94498
+PanDerm-B (384 px),B,own test,2,per-photo predictions,83.991684,0.766951,76.247706,70.526316,0.942158
+PanDerm-B (384 px),B,ISIC 2018,2,per-photo predictions,85.307743,0.795684,77.927769,77.777778,0.9501

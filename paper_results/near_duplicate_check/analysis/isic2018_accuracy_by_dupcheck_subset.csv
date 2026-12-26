@@ -1,57 +1,64 @@
 lesions,n_lesions,arm,acc,lo,hi
-all lesions,1222,"Single-photo model, average",90.18,88.658,91.637
-all lesions,1222,"Single-photo model, one photo",90.082,88.56,91.555
-all lesions,1222,"Multi-photo model, average",90.753,89.329,92.16
-all lesions,1222,"Multi-photo model, attention",90.884,89.476,92.275
-all lesions,1222,"HAM10000 only, attention",88.325,86.688,89.88
-all lesions,1222,"HAM10000 only, average",88.298,86.661,89.853
-all lesions,1222,"BCN20000 only, attention",82.924,80.987,84.834
-all lesions,1222,"BCN20000 only, average",82.406,80.469,84.315
-"without flagged: all candidates (pHash<=8, dHash<=10)",1127,"Single-photo model, average",90.399,88.838,91.908
-"without flagged: all candidates (pHash<=8, dHash<=10)",1127,"Single-photo model, one photo",90.24,88.678,91.766
-"without flagged: all candidates (pHash<=8, dHash<=10)",1127,"Multi-photo model, average",90.878,89.37,92.351
-"without flagged: all candidates (pHash<=8, dHash<=10)",1127,"Multi-photo model, attention",91.091,89.601,92.547
-"without flagged: all candidates (pHash<=8, dHash<=10)",1127,"HAM10000 only, attention",88.524,86.838,90.151
-"without flagged: all candidates (pHash<=8, dHash<=10)",1127,"HAM10000 only, average",88.495,86.838,90.092
-"without flagged: all candidates (pHash<=8, dHash<=10)",1127,"BCN20000 only, attention",82.55,80.538,84.502
-"without flagged: all candidates (pHash<=8, dHash<=10)",1127,"BCN20000 only, average",81.958,79.917,83.94
-"flagged only: all candidates (pHash<=8, dHash<=10)",95,"Single-photo model, average",87.579,81.263,93.053
-"flagged only: all candidates (pHash<=8, dHash<=10)",95,"Single-photo model, one photo",88.211,82.316,93.474
-"flagged only: all candidates (pHash<=8, dHash<=10)",95,"Multi-photo model, average",89.263,83.368,94.316
-"flagged only: all candidates (pHash<=8, dHash<=10)",95,"Multi-photo model, attention",88.421,82.526,93.684
-"flagged only: all candidates (pHash<=8, dHash<=10)",95,"HAM10000 only, attention",85.965,79.298,91.93
-"flagged only: all candidates (pHash<=8, dHash<=10)",95,"HAM10000 only, average",85.965,78.947,91.93
-"flagged only: all candidates (pHash<=8, dHash<=10)",95,"BCN20000 only, attention",87.368,81.053,92.982
-"flagged only: all candidates (pHash<=8, dHash<=10)",95,"BCN20000 only, average",87.719,81.754,92.982
-without flagged: closer candidates (pHash<=6),1182,"Single-photo model, average",90.186,88.663,91.658
-without flagged: closer candidates (pHash<=6),1182,"Single-photo model, one photo",90.085,88.562,91.557
-without flagged: closer candidates (pHash<=6),1182,"Multi-photo model, average",90.761,89.272,92.166
-without flagged: closer candidates (pHash<=6),1182,"Multi-photo model, attention",90.897,89.408,92.284
-without flagged: closer candidates (pHash<=6),1182,"HAM10000 only, attention",88.381,86.746,89.961
-without flagged: closer candidates (pHash<=6),1182,"HAM10000 only, average",88.353,86.746,89.904
-without flagged: closer candidates (pHash<=6),1182,"BCN20000 only, attention",82.685,80.739,84.574
-without flagged: closer candidates (pHash<=6),1182,"BCN20000 only, average",82.121,80.147,84.038
-flagged only: closer candidates (pHash<=6),40,"Single-photo model, average",90.0,81.0,97.5
-flagged only: closer candidates (pHash<=6),40,"Single-photo model, one photo",90.0,81.5,97.0
-flagged only: closer candidates (pHash<=6),40,"Multi-photo model, average",90.5,81.5,98.0
-flagged only: closer candidates (pHash<=6),40,"Multi-photo model, attention",90.5,81.5,98.0
-flagged only: closer candidates (pHash<=6),40,"HAM10000 only, attention",86.667,75.833,95.833
-flagged only: closer candidates (pHash<=6),40,"HAM10000 only, average",86.667,75.833,95.833
-flagged only: closer candidates (pHash<=6),40,"BCN20000 only, attention",90.0,80.833,97.5
-flagged only: closer candidates (pHash<=6),40,"BCN20000 only, average",90.833,81.667,98.333
-without flagged: candidates with same diagnosis,1147,"Single-photo model, average",90.078,88.527,91.543
-without flagged: candidates with same diagnosis,1147,"Single-photo model, one photo",89.974,88.405,91.456
-without flagged: candidates with same diagnosis,1147,"Multi-photo model, average",90.654,89.154,92.084
-without flagged: candidates with same diagnosis,1147,"Multi-photo model, attention",90.828,89.364,92.241
-without flagged: candidates with same diagnosis,1147,"HAM10000 only, attention",88.288,86.632,89.887
-without flagged: candidates with same diagnosis,1147,"HAM10000 only, average",88.23,86.574,89.829
-without flagged: candidates with same diagnosis,1147,"BCN20000 only, attention",82.127,80.093,84.103
-without flagged: candidates with same diagnosis,1147,"BCN20000 only, average",81.517,79.483,83.523
-flagged only: candidates with same diagnosis,75,"Single-photo model, average",91.733,85.867,96.8
-flagged only: candidates with same diagnosis,75,"Single-photo model, one photo",91.733,85.867,96.8
-flagged only: candidates with same diagnosis,75,"Multi-photo model, average",92.267,86.667,96.8
-flagged only: candidates with same diagnosis,75,"Multi-photo model, attention",91.733,86.133,96.8
-flagged only: candidates with same diagnosis,75,"HAM10000 only, attention",88.889,81.778,95.111
-flagged only: candidates with same diagnosis,75,"HAM10000 only, average",89.333,82.222,95.556
-flagged only: candidates with same diagnosis,75,"BCN20000 only, attention",95.111,90.222,99.111
-flagged only: candidates with same diagnosis,75,"BCN20000 only, average",96.0,92.0,99.111
+all lesions,1222,"Single-photo model, average",90.18003,88.657936,91.637085
+all lesions,1222,"Single-photo model, one photo",89.90998,88.401535,91.358505
+all lesions,1222,"Multi-photo model, average",90.75287,89.328964,92.1604
+all lesions,1222,"Multi-photo model, attention",90.8838,89.476265,92.27496
+all lesions,1222,"Multi-photo model, one photo",90.23868,88.80794,91.64621
+all lesions,1222,"HAM10000 only, attention",88.32515,86.688484,89.87998
+all lesions,1222,"HAM10000 only, average",88.29787,86.66122,89.8527
+all lesions,1222,"BCN20000 only, attention",82.92417,80.98746,84.8336
+all lesions,1222,"BCN20000 only, average",82.40588,80.46918,84.31533
+"without flagged: all candidates (pHash<=8, dHash<=10)",1127,"Single-photo model, average",90.399284,88.83762,91.90772
+"without flagged: all candidates (pHash<=8, dHash<=10)",1127,"Single-photo model, one photo",90.08873,88.532974,91.59125
+"without flagged: all candidates (pHash<=8, dHash<=10)",1127,"Multi-photo model, average",90.87844,89.37,92.35137
+"without flagged: all candidates (pHash<=8, dHash<=10)",1127,"Multi-photo model, attention",91.09139,89.600716,92.546585
+"without flagged: all candidates (pHash<=8, dHash<=10)",1127,"Multi-photo model, one photo",90.38598,88.88638,91.85748
+"without flagged: all candidates (pHash<=8, dHash<=10)",1127,"HAM10000 only, attention",88.5241,86.83822,90.15084
+"without flagged: all candidates (pHash<=8, dHash<=10)",1127,"HAM10000 only, average",88.49452,86.83822,90.09169
+"without flagged: all candidates (pHash<=8, dHash<=10)",1127,"BCN20000 only, attention",82.549545,80.5383,84.501625
+"without flagged: all candidates (pHash<=8, dHash<=10)",1127,"BCN20000 only, average",81.958,79.91718,83.93967
+"flagged only: all candidates (pHash<=8, dHash<=10)",95,"Single-photo model, average",87.57895,81.26316,93.052635
+"flagged only: all candidates (pHash<=8, dHash<=10)",95,"Single-photo model, one photo",87.789474,81.929825,93.05263
+"flagged only: all candidates (pHash<=8, dHash<=10)",95,"Multi-photo model, average",89.26315,83.368416,94.31579
+"flagged only: all candidates (pHash<=8, dHash<=10)",95,"Multi-photo model, attention",88.42104,82.52631,93.68421
+"flagged only: all candidates (pHash<=8, dHash<=10)",95,"Multi-photo model, one photo",88.49122,82.8421,93.54385
+"flagged only: all candidates (pHash<=8, dHash<=10)",95,"HAM10000 only, attention",85.96492,79.29824,91.929825
+"flagged only: all candidates (pHash<=8, dHash<=10)",95,"HAM10000 only, average",85.96492,78.94737,91.929825
+"flagged only: all candidates (pHash<=8, dHash<=10)",95,"BCN20000 only, attention",87.368416,81.05263,92.98247
+"flagged only: all candidates (pHash<=8, dHash<=10)",95,"BCN20000 only, average",87.7193,81.75438,92.98247
+without flagged: closer candidates (pHash<=6),1182,"Single-photo model, average",90.186134,88.66328,91.658195
+without flagged: closer candidates (pHash<=6),1182,"Single-photo model, one photo",89.91822,88.40383,91.36209
+without flagged: closer candidates (pHash<=6),1182,"Multi-photo model, average",90.76142,89.27242,92.165825
+without flagged: closer candidates (pHash<=6),1182,"Multi-photo model, attention",90.89678,89.40779,92.28426
+without flagged: closer candidates (pHash<=6),1182,"Multi-photo model, one photo",90.2383,88.756355,91.6484
+without flagged: closer candidates (pHash<=6),1182,"HAM10000 only, attention",88.38127,86.74563,89.96052
+without flagged: closer candidates (pHash<=6),1182,"HAM10000 only, average",88.353065,86.74563,89.90411
+without flagged: closer candidates (pHash<=6),1182,"BCN20000 only, attention",82.684715,80.73886,84.574165
+without flagged: closer candidates (pHash<=6),1182,"BCN20000 only, average",82.1207,80.146645,84.03835
+flagged only: closer candidates (pHash<=6),40,"Single-photo model, average",90.0,80.99999,97.5
+flagged only: closer candidates (pHash<=6),40,"Single-photo model, one photo",89.66667,80.83333,96.75
+flagged only: closer candidates (pHash<=6),40,"Multi-photo model, average",90.5,81.49999,98.0
+flagged only: closer candidates (pHash<=6),40,"Multi-photo model, attention",90.5,81.50001,98.0
+flagged only: closer candidates (pHash<=6),40,"Multi-photo model, one photo",90.25,81.49999,97.5
+flagged only: closer candidates (pHash<=6),40,"HAM10000 only, attention",86.666664,75.833336,95.83333
+flagged only: closer candidates (pHash<=6),40,"HAM10000 only, average",86.666664,75.833336,95.83333
+flagged only: closer candidates (pHash<=6),40,"BCN20000 only, attention",89.99999,80.833336,97.50001
+flagged only: closer candidates (pHash<=6),40,"BCN20000 only, average",90.83333,81.666664,98.333336
+without flagged: candidates with same diagnosis,1147,"Single-photo model, average",90.07846,88.5266,91.54316
+without flagged: candidates with same diagnosis,1147,"Single-photo model, one photo",89.79366,88.27086,91.272964
+without flagged: candidates with same diagnosis,1147,"Multi-photo model, average",90.65388,89.15431,92.0837
+without flagged: candidates with same diagnosis,1147,"Multi-photo model, attention",90.82825,89.36355,92.24063
+without flagged: candidates with same diagnosis,1147,"Multi-photo model, one photo",90.14967,88.66314,91.57221
+without flagged: candidates with same diagnosis,1147,"HAM10000 only, attention",88.288284,86.63179,89.88739
+without flagged: candidates with same diagnosis,1147,"HAM10000 only, average",88.23016,86.57367,89.82854
+without flagged: candidates with same diagnosis,1147,"BCN20000 only, attention",82.12729,80.093,84.10346
+without flagged: candidates with same diagnosis,1147,"BCN20000 only, average",81.517,79.482704,83.52296
+flagged only: candidates with same diagnosis,75,"Single-photo model, average",91.73333,85.86667,96.8
+flagged only: candidates with same diagnosis,75,"Single-photo model, one photo",91.68889,86.0,96.48888
+flagged only: candidates with same diagnosis,75,"Multi-photo model, average",92.26667,86.666664,96.8
+flagged only: candidates with same diagnosis,75,"Multi-photo model, attention",91.73333,86.13332,96.8
+flagged only: candidates with same diagnosis,75,"Multi-photo model, one photo",91.600006,86.13334,96.26667
+flagged only: candidates with same diagnosis,75,"HAM10000 only, attention",88.888885,81.77778,95.11111
+flagged only: candidates with same diagnosis,75,"HAM10000 only, average",89.33333,82.22222,95.55555
+flagged only: candidates with same diagnosis,75,"BCN20000 only, attention",95.111115,90.22222,99.11111
+flagged only: candidates with same diagnosis,75,"BCN20000 only, average",96.0,92.0,99.11111

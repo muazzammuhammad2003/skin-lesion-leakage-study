@@ -1,0 +1,19 @@
+model,split,seed,test,acc,macro_f1,balanced_acc,mel_recall
+densenet121,A2,0,own test,0.9069,0.8668,0.8555,0.7066
+densenet121,A2,0,ISIC 2018,0.8537,0.7764,0.7334,0.5906
+densenet121,A2,1,own test,0.9175,0.8776,0.8662,0.7485
+densenet121,A2,1,ISIC 2018,0.8438,0.7493,0.7083,0.6199
+densenet121,A2,2,own test,0.9188,0.8774,0.8555,0.7844
+densenet121,A2,2,ISIC 2018,0.8491,0.7611,0.7172,0.5906
+densenet121,B,0,own test,0.86,0.7849,0.7592,0.5737
+densenet121,B,0,ISIC 2018,0.8564,0.7722,0.7343,0.6082
+densenet121,B,1,own test,0.8628,0.7782,0.7535,0.6158
+densenet121,B,1,ISIC 2018,0.8544,0.7701,0.7239,0.6316
+densenet121,B,2,own test,0.8669,0.7914,0.7677,0.5842
+densenet121,B,2,ISIC 2018,0.8584,0.7831,0.7417,0.5965
+convnext_s,A2,0,own test,0.9168,0.8836,0.8972,0.8084
+convnext_s,A2,0,ISIC 2018,0.8637,0.8036,0.7858,0.7251
+convnext_s,A2,1,own test,0.9168,0.8865,0.8929,0.8323
+convnext_s,A2,1,ISIC 2018,0.8564,0.805,0.7927,0.7018
+convnext_s,A2,2,own test,0.9248,0.8814,0.8921,0.8383
+convnext_s,A2,2,ISIC 2018,0.8577,0.7978,0.7805,0.7193

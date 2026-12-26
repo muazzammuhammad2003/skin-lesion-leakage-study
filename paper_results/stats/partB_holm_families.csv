@@ -1,0 +1,40 @@
+comparison,test_set,diff,ci_lo,ci_hi,p_boot,p_holm_39,p_holm_one_photo_tests_6,p_holm_without_ablations_27,p_holm_readout_table_15,p_holm_training_data_table_12,p_holm_ablation_table_12
+A. All vs one photo (single-photo model),ham_test,0.387379,0.05303,0.724773,0.024798,0.664146,0.073794,0.36897,0.270578,,
+A. All vs one photo (single-photo model),bcn_test,2.396626,1.562352,3.225676,0.0002,0.0078,0.0012,0.0054,0.003,,
+A. All vs one photo (single-photo model),isic2018,0.270049,0.035461,0.496454,0.024598,0.664146,0.073794,0.36897,0.270578,,
+A. All vs one photo (multi-photo model),ham_test,0.143705,-0.187442,0.490472,0.40396,1.0,0.40396,1.0,1.0,,
+A. All vs one photo (multi-photo model),bcn_test,2.539315,1.755844,3.329295,0.0002,0.0078,0.0012,0.0054,0.003,,
+A. All vs one photo (multi-photo model),isic2018,0.514184,0.275505,0.774686,0.0002,0.0078,0.0012,0.0054,0.003,,
+B. Multi- vs single-photo training (average),ham_test,-0.112465,-0.674789,0.431115,0.69773,1.0,,1.0,1.0,,
+B. Multi- vs single-photo training (average),bcn_test,0.795287,-0.11782,1.708395,0.091591,1.0,,1.0,0.732728,,
+B. Multi- vs single-photo training (average),isic2018,0.572831,0.081833,1.096563,0.026997,0.674925,,0.36897,0.270578,,
+B. Multi-photo attention vs single-photo average,ham_test,-0.168697,-0.731022,0.374883,0.559744,1.0,,1.0,1.0,,
+B. Multi-photo attention vs single-photo average,bcn_test,0.324006,-0.677467,1.325479,0.545745,1.0,,1.0,1.0,,
+B. Multi-photo attention vs single-photo average,isic2018,0.703764,0.196399,1.211129,0.009399,0.263172,,0.150384,0.112788,,
+C. Attention vs average (same model),ham_test,-0.056232,-0.262418,0.149953,0.634737,1.0,,1.0,1.0,,
+C. Attention vs average (same model),bcn_test,-0.471281,-1.060383,0.11782,0.117188,1.0,,1.0,0.820316,,
+C. Attention vs average (same model),isic2018,0.130933,-0.0982,0.376432,0.310569,1.0,,1.0,1.0,,
+D. Both vs HAM-only (attention),ham_test,0.618557,-0.412371,1.605748,0.234777,1.0,,1.0,,0.356364,
+D. Both vs HAM-only (attention),bcn_test,15.542464,12.30216,18.733432,0.0002,0.0078,,0.0054,,0.0024,
+D. Both vs HAM-only (attention),isic2018,2.558647,1.538325,3.622477,0.0002,0.0078,,0.0054,,0.0024,
+D. Both vs HAM-only (average),ham_test,0.955951,-0.074977,1.968135,0.070193,1.0,,0.842316,,0.280772,
+D. Both vs HAM-only (average),bcn_test,15.768287,12.508591,19.028228,0.0002,0.0078,,0.0054,,0.0024,
+D. Both vs HAM-only (average),isic2018,2.454992,1.38557,3.551555,0.0002,0.0078,,0.0054,,0.0024,
+D. Both vs BCN-only (attention),ham_test,6.679163,4.935801,8.485005,0.0002,0.0078,,0.0054,,0.0024,
+D. Both vs BCN-only (attention),bcn_test,1.207658,-0.363279,2.837506,0.138186,1.0,,1.0,,0.356364,
+D. Both vs BCN-only (attention),isic2018,7.959629,6.421031,9.563693,0.0002,0.0078,,0.0054,,0.0024,
+D. Both vs BCN-only (average),ham_test,6.954077,5.148391,8.847235,0.0002,0.0078,,0.0054,,0.0024,
+D. Both vs BCN-only (average),bcn_test,1.286205,-0.304369,2.925871,0.118788,1.0,,1.0,,0.356364,
+D. Both vs BCN-only (average),isic2018,8.346972,6.764866,9.983633,0.0002,0.0078,,0.0054,,0.0024,
+E. Consistency loss (attention),ham_test,-0.234302,-0.937207,0.468604,0.546145,1.0,,,,,1.0
+E. Consistency loss (attention),bcn_test,-0.736377,-1.988218,0.515464,0.265373,1.0,,,,,1.0
+E. Consistency loss (attention),isic2018,0.368249,-0.368249,1.104746,0.350765,1.0,,,,,1.0
+E. Consistency loss (average),ham_test,-0.609185,-1.31209,0.093721,0.09919,1.0,,,,,1.0
+E. Consistency loss (average),bcn_test,0.441826,-0.810015,1.767305,0.532547,1.0,,,,,1.0
+E. Consistency loss (average),isic2018,0.327332,-0.409165,1.022913,0.389361,1.0,,,,,1.0
+E. Photo dropout (attention),ham_test,-0.093721,-0.937207,0.749766,0.857514,1.0,,,,,1.0
+E. Photo dropout (attention),bcn_test,-0.883652,-2.503682,0.662739,0.29917,1.0,,,,,1.0
+E. Photo dropout (attention),isic2018,-0.081833,-0.900164,0.777414,0.871713,1.0,,,,,1.0
+E. Photo dropout (average),ham_test,-0.140581,-1.030928,0.749766,0.788521,1.0,,,,,1.0
+E. Photo dropout (average),bcn_test,1.030928,-0.294551,2.356406,0.142786,1.0,,,,,1.0
+E. Photo dropout (average),isic2018,0.163666,-0.613748,0.981997,0.713929,1.0,,,,,1.0

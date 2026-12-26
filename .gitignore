@@ -239,3 +239,7 @@ runs/
 *.u8
 *.u8.done
 *.pt
+
+# output of re-training and of make_splits.py
+retrained/
+splits_check/

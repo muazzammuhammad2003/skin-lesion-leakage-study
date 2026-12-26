@@ -1,0 +1,4 @@
+test_set,multi_photo_lesions,normalised_entropy_mean,normalised_entropy_p5,max_weight_over_uniform_median,max_weight_over_uniform_p95,same_class_as_average
+ham_test,294,0.982629,0.913521,1.072567,1.381837,97.823129
+bcn_test,605,0.972124,0.881506,1.154353,1.738467,96.297521
+isic2018,226,0.978286,0.898423,1.084218,1.403248,97.876106

@@ -1,0 +1,120 @@
+models,quantity,estimate,ci_lo,ci_hi
+mean of six models,"accuracy, random split",90.984697,89.794466,92.149791
+mean of six models,"accuracy, lesion split",85.882036,84.036775,87.676228
+mean of six models,gap,5.102661,3.105967,7.142643
+mean of six models,random split: single-photo lesions,93.77805,92.410271,95.088003
+mean of six models,"random split: multi-photo, leaked",89.809699,87.745037,91.740342
+mean of six models,"random split: multi-photo, not leaked",79.487179,73.951344,84.772219
+mean of six models,lesion split: single-photo lesions,92.920799,91.4005,94.371525
+mean of six models,lesion split: multi-photo,77.761194,74.282701,81.063992
+mean of six models,leaked minus lesion-split multi-photo,12.048505,8.364159,15.799965
+mean of six models,gap part: single-photo lesions,0.45922,-0.531654,1.49027
+mean of six models,gap part: multi-photo lesions,4.595154,2.914319,6.317651
+mean of six models,gap part associated with leaked photos,3.79376,1.748329,6.073142
+mean of six models,share of gap associated with leaked photos,74.348662,31.165139,146.377706
+mean of seven models (with FM6),"accuracy, random split",91.033805,89.853284,92.191365
+mean of seven models (with FM6),"accuracy, lesion split",85.714286,83.857859,87.508659
+mean of seven models (with FM6),gap,5.31952,3.318566,7.347804
+mean of seven models (with FM6),random split: single-photo lesions,93.687708,92.318928,95.001486
+mean of seven models (with FM6),"random split: multi-photo, leaked",90.055249,88.045526,91.961555
+mean of seven models (with FM6),"random split: multi-photo, not leaked",79.58708,74.054447,84.826197
+mean of seven models (with FM6),lesion split: single-photo lesions,92.773979,91.236286,94.233822
+mean of seven models (with FM6),lesion split: multi-photo,77.569296,74.070557,80.886302
+mean of seven models (with FM6),leaked minus lesion-split multi-photo,12.485952,8.78821,16.208648
+mean of seven models (with FM6),gap part: single-photo lesions,0.489475,-0.500188,1.529545
+mean of seven models (with FM6),gap part: multi-photo lesions,4.784168,3.083076,6.512136
+mean of seven models (with FM6),gap part associated with leaked photos,3.84729,1.808586,6.109841
+mean of seven models (with FM6),share of gap associated with leaked photos,72.324009,31.033344,139.248219
+ResNet-50,"accuracy, random split",88.400976,86.78421,89.968946
+ResNet-50,"accuracy, lesion split",85.008085,82.847386,87.110497
+ResNet-50,gap,3.392891,0.958817,5.827876
+ResNet-50,random split: single-photo lesions,92.778458,91.050903,94.386041
+ResNet-50,"random split: multi-photo, leaked",86.126458,83.333333,88.827535
+ResNet-50,"random split: multi-photo, not leaked",72.027972,64.215686,79.487613
+ResNet-50,lesion split: single-photo lesions,91.806813,90.0,93.534845
+ResNet-50,lesion split: multi-photo,77.164179,73.064503,81.071653
+ResNet-50,leaked minus lesion-split multi-photo,8.962279,4.423646,13.608682
+ResNet-50,gap part: single-photo lesions,0.5205,-0.720797,1.79151
+ResNet-50,gap part: multi-photo lesions,2.796719,0.737131,4.897859
+ResNet-50,gap part associated with leaked photos,5.181514,2.286728,8.321622
+ResNet-50,share of gap associated with leaked photos,152.716786,50.628722,567.168627
+EfficientNet-B3,"accuracy, random split",91.616766,90.239522,92.970829
+EfficientNet-B3,"accuracy, lesion split",85.654886,83.560997,87.724382
+EfficientNet-B3,gap,5.961881,3.639851,8.32385
+EfficientNet-B3,random split: single-photo lesions,94.165647,92.659398,95.595256
+EfficientNet-B3,"random split: multi-photo, leaked",91.160221,88.809491,93.381479
+EfficientNet-B3,"random split: multi-photo, not leaked",78.787879,71.904762,85.399499
+EfficientNet-B3,lesion split: single-photo lesions,93.186718,91.473897,94.801264
+EfficientNet-B3,lesion split: multi-photo,76.965174,72.969452,80.854474
+EfficientNet-B3,leaked minus lesion-split multi-photo,14.195047,9.976085,18.602197
+EfficientNet-B3,gap part: single-photo lesions,0.524402,-0.603994,1.674782
+EfficientNet-B3,gap part: multi-photo lesions,5.393418,3.417952,7.425842
+EfficientNet-B3,gap part associated with leaked photos,4.547117,2.028436,7.281946
+EfficientNet-B3,share of gap associated with leaked photos,76.269837,30.992644,152.517871
+EfficientNetV2-S,"accuracy, random split",92.636948,91.393517,93.870071
+EfficientNetV2-S,"accuracy, lesion split",86.486486,84.406675,88.536528
+EfficientNetV2-S,gap,6.150462,3.906746,8.457499
+EfficientNetV2-S,random split: single-photo lesions,94.614443,93.174191,95.965577
+EfficientNetV2-S,"random split: multi-photo, leaked",91.896869,89.802345,93.895958
+EfficientNetV2-S,"random split: multi-photo, not leaked",84.149184,77.082964,90.515626
+EfficientNetV2-S,lesion split: single-photo lesions,94.221647,92.712372,95.67822
+EfficientNetV2-S,lesion split: multi-photo,77.562189,73.472658,81.49344
+EfficientNetV2-S,leaked minus lesion-split multi-photo,14.33468,10.087151,18.668856
+EfficientNetV2-S,gap part: single-photo lesions,0.210417,-0.831955,1.264198
+EfficientNetV2-S,gap part: multi-photo lesions,5.905861,3.900688,7.947282
+EfficientNetV2-S,gap part associated with leaked photos,2.84745,0.364871,5.603916
+EfficientNetV2-S,share of gap associated with leaked photos,46.296528,5.709221,109.310575
+Swin-S,"accuracy, random split",91.705478,90.375268,92.978988
+Swin-S,"accuracy, lesion split",86.740587,84.754627,88.667698
+Swin-S,gap,4.964891,2.773686,7.21602
+Swin-S,random split: single-photo lesions,94.247246,92.728036,95.675903
+Swin-S,"random split: multi-photo, leaked",90.546347,88.223854,92.693297
+Swin-S,"random split: multi-photo, not leaked",81.585082,75.102059,87.380952
+Swin-S,lesion split: single-photo lesions,93.186718,91.552183,94.787389
+Swin-S,lesion split: multi-photo,79.303483,75.444096,82.946862
+Swin-S,leaked minus lesion-split multi-photo,11.242865,7.261867,15.434111
+Swin-S,gap part: single-photo lesions,0.568114,-0.534705,1.678603
+Swin-S,gap part: multi-photo lesions,4.352839,2.530867,6.266372
+Swin-S,gap part associated with leaked photos,3.293469,0.965217,5.872281
+Swin-S,share of gap associated with leaked photos,66.335165,18.298595,152.192338
+GCAF-DermNet,"accuracy, random split",91.173209,89.807524,92.518835
+GCAF-DermNet,"accuracy, lesion split",86.186186,84.18178,88.133644
+GCAF-DermNet,gap,4.987023,2.785123,7.217337
+GCAF-DermNet,random split: single-photo lesions,93.431253,91.836713,94.956692
+GCAF-DermNet,"random split: multi-photo, leaked",90.546347,88.126053,92.848579
+GCAF-DermNet,"random split: multi-photo, not leaked",80.652681,74.218627,86.752364
+GCAF-DermNet,lesion split: single-photo lesions,93.057352,91.332471,94.711776
+GCAF-DermNet,lesion split: multi-photo,78.258706,74.475843,81.855345
+GCAF-DermNet,leaked minus lesion-split multi-photo,12.287641,8.24624,16.461863
+GCAF-DermNet,gap part: single-photo lesions,0.200294,-0.924195,1.358842
+GCAF-DermNet,gap part: multi-photo lesions,4.747695,2.897908,6.627175
+GCAF-DermNet,gap part associated with leaked photos,3.636147,1.216744,6.2801
+GCAF-DermNet,share of gap associated with leaked photos,72.912183,22.597934,161.000395
+PanDerm-B (224 px),"accuracy, random split",90.374806,88.933857,91.762342
+PanDerm-B (224 px),"accuracy, lesion split",85.215985,83.065811,87.287993
+PanDerm-B (224 px),gap,5.158821,2.81623,7.566996
+PanDerm-B (224 px),random split: single-photo lesions,93.431253,91.82316,94.94588
+PanDerm-B (224 px),"random split: multi-photo, leaked",88.581952,86.009695,90.989206
+PanDerm-B (224 px),"random split: multi-photo, not leaked",79.72028,72.48301,86.30137
+PanDerm-B (224 px),lesion split: single-photo lesions,92.065545,90.172614,93.869756
+PanDerm-B (224 px),lesion split: multi-photo,77.313433,73.342836,81.150801
+PanDerm-B (224 px),leaked minus lesion-split multi-photo,11.268519,6.918978,15.684752
+PanDerm-B (224 px),gap part: single-photo lesions,0.731595,-0.487513,1.981156
+PanDerm-B (224 px),gap part: multi-photo lesions,4.37439,2.40464,6.40068
+PanDerm-B (224 px),gap part associated with leaked photos,3.256866,0.644766,6.081865
+PanDerm-B (224 px),share of gap associated with leaked photos,63.131984,11.752316,155.782563
+FM6,"accuracy, random split",91.328454,89.966169,92.631869
+FM6,"accuracy, lesion split",84.707785,82.50168,86.842763
+FM6,gap,6.620669,4.23238,9.064471
+FM6,random split: single-photo lesions,93.145655,91.49367,94.719576
+FM6,"random split: multi-photo, leaked",91.528545,89.312943,93.610609
+FM6,"random split: multi-photo, not leaked",80.18648,73.563218,86.184367
+FM6,lesion split: single-photo lesions,91.893057,90.069919,93.636837
+FM6,lesion split: multi-photo,76.41791,72.130269,80.359016
+FM6,leaked minus lesion-split multi-photo,15.110635,10.713468,19.6743
+FM6,gap part: single-photo lesions,0.671003,-0.536423,1.912587
+FM6,gap part: multi-photo lesions,5.918253,3.898154,8.006783
+FM6,gap part associated with leaked photos,4.168466,1.797279,6.809264
+FM6,share of gap associated with leaked photos,62.961404,25.434342,123.052887
+mean of six models,gap (lesions and seeds resampled),5.102661,3.080142,7.160107
+mean of six models,"gap (lesions, seeds and models resampled)",5.102661,2.91603,7.330115

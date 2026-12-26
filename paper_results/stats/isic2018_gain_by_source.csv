@@ -1,0 +1,13 @@
+read_out,comparison,lesions,n,diff,ci_lo,ci_hi,p_boot,share_of_total_gain_from_external
+attention,both minus HAM10000 only,HAM10000 sources,906,1.596762,0.470751,2.744665,0.0048,
+attention,both minus HAM10000 only,external,316,5.316456,3.101266,7.616034,0.0002,
+attention,both minus HAM10000 only,external minus HAM10000 sources,1222,3.719693,1.205645,6.273525,0.0034,53.731343
+attention,both minus BCN20000 only,HAM10000 sources,906,6.526858,4.841795,8.285688,0.0002,
+attention,both minus BCN20000 only,external,316,12.067511,8.755274,15.56962,0.0002,
+attention,both minus BCN20000 only,external minus HAM10000 sources,1222,5.540653,1.783165,9.429009,0.0038,39.204935
+average,both minus HAM10000 only,HAM10000 sources,906,1.449595,0.309051,2.612215,0.013199,
+average,both minus HAM10000 only,external,316,5.337553,2.932489,7.848629,0.0002,
+average,both minus HAM10000 only,external minus HAM10000 sources,1222,3.887957,1.189,6.651468,0.003,56.222222
+average,both minus BCN20000 only,HAM10000 sources,906,6.710817,4.996137,8.476821,0.0002,
+average,both minus BCN20000 only,external,316,13.037975,9.599156,16.666667,0.0002,
+average,both minus BCN20000 only,external minus HAM10000 sources,1222,6.327158,2.55438,10.347684,0.001,40.392157

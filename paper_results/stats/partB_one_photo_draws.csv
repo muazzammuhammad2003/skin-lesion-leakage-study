@@ -1,0 +1,7 @@
+model,test_set,gain_fixed_draw,gain_expected,gain_draws_2_5,gain_draws_97_5,share_of_draws_with_larger_gain
+base,ham_test,0.693533,0.387379,-0.074977,0.824742,0.0865
+base,bcn_test,1.413844,2.396627,1.237113,3.681885,0.9495
+base,isic2018,0.0982,0.270049,-0.0491,0.589198,0.8405
+main,ham_test,0.299906,0.143705,-0.31865,0.618557,0.223
+main,bcn_test,2.238586,2.539314,1.324742,3.71134,0.672
+main,isic2018,0.392799,0.514184,0.163666,0.834697,0.7625

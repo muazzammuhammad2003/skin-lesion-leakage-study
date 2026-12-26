@@ -1,0 +1,5 @@
+group,photos,photos_with_metadata,lesions,lesions_with_metadata,age_median,age_q1,age_q3,age_missing,female,male,sex_unknown
+HAM10000,10015,10015,7470,7470,50.0,40.0,65.0,50,3422,4002,46
+BCN20000,16843,12413,4752,3576,55.0,40.0,70.0,27,1684,1865,27
+"ISIC 2018, HAM10000 sources",1195,1195,906,906,50.0,40.0,65.0,7,412,486,8
+"ISIC 2018, external",316,316,316,316,50.0,31.25,68.75,274,14,18,284
