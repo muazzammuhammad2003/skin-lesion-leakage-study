@@ -3,11 +3,12 @@
 
 Writes splits/bcn20000_akiec_subtypes.csv (image_id, lesion, split, subtype), which scripts/partC_subgroups.py reads.
 A lesion has one diagnosis, so the subtype of one photo holds for all photos of its lesion. Sources:
-    --isic2019-gt   ISIC_2019_Training_GroundTruth.csv (columns image, AK, SCC); used for the deposited file. Lesions without a
+    --isic2019-gt   ISIC_2019_Training_GroundTruth.csv (columns image, AK, SCC); covers part of the photos; lesions without a
                     photo in that training partition get the subtype 'unknown'.
-    --bcn-csv       ISIC Archive metadata table of BCN20000 (isic_id, diagnosis_3); covers all photos.
+    --bcn-csv       ISIC Archive metadata table of BCN20000 (isic_id, diagnosis_3); covers all photos, used for the
+                    deposited file.
 Example:
-    python scripts/bcn_akiec_subtypes.py --isic2019-gt data/ISIC2019/ISIC_2019_Training_GroundTruth.csv --out splits_check/bcn20000_akiec_subtypes.csv
+    python scripts/bcn_akiec_subtypes.py --bcn-csv data/BCN20000/metadata_bcn20000.csv --out splits_check/bcn20000_akiec_subtypes.csv
 """
 import argparse
 import os

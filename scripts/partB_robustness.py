@@ -127,10 +127,16 @@ GR = {}
 for src in ('ham+bcn', 'ham', 'bcn'):
     d = S[S.src.isin(src.split('+')) & (S.split == 'train')]; g = d.groupby('lesion', sort=True).indices; keys = sorted(g)
     GR[src] = ([d.index.values[g[k]] for k in keys], np.array([CI[d.dx.iat[g[k][0]]] for k in keys]), len(d))
-LAB = {'main': 'Multi-photo model (main)', 'base': 'Single-photo model', 'nocons': 'No consistency loss', 'nodrop': 'No photo dropout', 'hamonly': 'HAM10000 only', 'bcnonly': 'BCN20000 only'}
+CTRL = {}                                                                 # training lists of the two control settings
+for sd in (0, 1, 2):
+    d = pd.read_csv(f'splits/size_matched_train_s{sd}.csv'); g = d.groupby('lesion', sort=True).indices; keys = sorted(g); CTRL[('size', sd)] = ([g[k] for k in keys], np.array([CI[d.dx.iat[g[k][0]]] for k in keys]), len(d))
+q = pd.read_csv('splits/bcn20000_akiec_subtypes.csv'); d = S[S.src.isin(['ham', 'bcn']) & (S.split == 'train') & ~S.image_id.isin(q[q.subtype == 'SCC'].image_id)]
+g = d.groupby('lesion', sort=True).indices; keys = sorted(g)
+for sd in (0, 1, 2): CTRL[('noscc', sd)] = ([d.index.values[g[k]] for k in keys], np.array([CI[d.dx.iat[g[k][0]]] for k in keys]), len(d))
+LAB = {'size': 'Both datasets, size-matched', 'noscc': 'Both datasets, no SCC in training', 'main': 'Multi-photo model (main)', 'base': 'Single-photo model', 'nocons': 'No consistency loss', 'nodrop': 'No photo dropout', 'hamonly': 'HAM10000 only', 'bcnonly': 'BCN20000 only'}
 rows = []
 for f in sorted(glob.glob('paper_results/run_metrics/*.json')):
-    j = json.load(open(f)); arm, sd = os.path.basename(f)[:-5].rsplit('_s', 1); groups, labels, nph = GR[j['train_on']]
+    j = json.load(open(f)); arm, sd = os.path.basename(f)[:-5].rsplit('_s', 1); groups, labels, nph = CTRL.get((arm, int(sd))) or GR[j['train_on']]
     P = np.array([plan(groups, labels, int(sd), e, j['p_max'], j['photo_drop']) for e in range(j['epochs_run'])])
     rows.append(dict(arm=LAB[arm], seed=int(sd), train_on=j['train_on'], training_photos=nph, training_lesions=len(groups), checkpoint_rule='validation macro F1, ' + {'avg': 'simple average', 'attn': 'attention'}[j['selected_on']],
                      epochs_run=j['epochs_run'], best_epoch=j['best_epoch'], steps_per_epoch=P[:, 0].mean(), photos_per_epoch=P[:, 1].mean(), steps_to_best=int(P[:j['best_epoch'], 0].sum()), steps_run=int(P[:, 0].sum()), minutes=j['train_minutes']))

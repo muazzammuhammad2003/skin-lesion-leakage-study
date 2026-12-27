@@ -19,3 +19,9 @@ No consistency loss,0,ham+bcn,19217,8731,"validation macro F1, attention",18,13,
 No consistency loss,1,ham+bcn,19217,8731,"validation macro F1, attention",15,10,856.666667,13284.866667,8559,12850,143.2
 No photo dropout,0,ham+bcn,19217,8731,"validation macro F1, attention",18,13,1178.333333,17875.333333,15350,21210,220.2
 No photo dropout,1,ham+bcn,19217,8731,"validation macro F1, attention",17,12,1175.058824,17821.117647,14088,19976,204.9
+"Both datasets, no SCC in training",0,ham+bcn,18881,8629,"validation macro F1, attention",20,16,842.25,13063.4,13468,16845,172.8
+"Both datasets, no SCC in training",1,ham+bcn,18881,8629,"validation macro F1, attention",15,10,843.133333,13072.933333,8439,12647,129.8
+"Both datasets, no SCC in training",2,ham+bcn,18881,8629,"validation macro F1, attention",19,14,842.684211,13067.315789,11810,16011,164.4
+"Both datasets, size-matched",0,ham+bcn,7149,5336,"validation macro F1, attention",20,20,398.3,6292.5,7966,7966,91.8
+"Both datasets, size-matched",1,ham+bcn,7149,5336,"validation macro F1, attention",19,14,398.368421,6292.263158,5583,7569,87.4
+"Both datasets, size-matched",2,ham+bcn,7149,5336,"validation macro F1, attention",20,20,398.25,6291.6,7965,7965,91.9

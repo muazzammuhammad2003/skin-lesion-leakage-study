@@ -12,7 +12,7 @@ The paper is a controlled study of seven-class dermoscopic classification (akiec
 |---|---|---|---|
 | **A** | How much does a random photo split inflate accuracy compared with a lesion split? | HAM10000, splits A2 (random, by photo) and B (by lesion), tested on the ISIC 2018 test set; nine models using photo + metadata | `scripts/train_part_a.py` |
 | **B** | Does using all photos of a lesion help? Do attention pooling, a consistency loss or photo dropout add anything to averaging? | Swin-S, photos only, HAM10000 + BCN20000 | `scripts/train_multiphoto.py` |
-| **C** | How does training on HAM10000, BCN20000 or both change accuracy on each test set? | the Part B model, three training sets, three test sets | `scripts/train_multiphoto.py` (arms `hamonly`, `bcnonly`, `main`) |
+| **C** | How does training on HAM10000, BCN20000 or both change accuracy on each test set? | the Part B model, three training sets, three test sets | `scripts/train_multiphoto.py` (arms `hamonly`, `bcnonly`, `main`); control settings `size` and `noscc`: `original_runs/35_phase3b_control_runs_size_matched_no_scc.py` |
 
 All tables with statistics and all figures of the paper can be reproduced from the saved predictions in this repository, on a CPU and without any image.
 
@@ -51,6 +51,7 @@ python scripts/partA_lesion_bootstrap.py .       # Part A
 python scripts/partB_bootstrap_stats.py .        # Parts B and C, main tables
 python scripts/partB_robustness.py .             # Parts B and C, robustness checks (needs the output of the line above)
 python scripts/partC_subgroups.py .              # ISIC 2018 by source, SCC, class mix, melanoma operating points
+python scripts/partC_control_runs.py .           # size-matched training set and training without SCC
 python scripts/dupcheck_sensitivity.py --root .  # ISIC 2018 without the lesions flagged by the near-duplicate search
 python scripts/make_figures.py --root . --out figures
 ```
@@ -62,23 +63,24 @@ The scripts take a few minutes in total. They use the random seed 20261209 and r
 | `partA_lesion_bootstrap.py` | `partA_metrics_per_model.csv` | 6, S7 |
 | | `partA_gap_decomposition.csv` | 7, S8 |
 | | `leakage_per_seed.csv`, `partA_photos_in_both_tests.csv`, `partA_backbone_range.csv` | Sections 4.2 and 4.3 |
-| `partB_bootstrap_stats.py` | `partB_bootstrap_CI_per_arm.csv` | 8, 10, 14, S10, S18 |
+| `partB_bootstrap_stats.py` | `partB_bootstrap_CI_per_arm.csv` | 8, 10, 15, S10, S20 |
 | | `partB_paired_comparisons.csv` | 9, 11, S5, S6 |
-| | `partB_perclass_metrics.csv` | 15, S19 |
+| | `partB_perclass_metrics.csv` | 16, S21 |
 | | `partB_seed_sd.csv` | S12 |
 | `partB_robustness.py` | `partBC_training_volume.csv` | 5, S3 |
 | | `partB_seed_lesion_bootstrap.csv` | S4 |
 | | `partB_one_photo_draws.csv` | S11 |
 | | `partB_holm_families.csv`, `partB_attention_weights.csv` | Sections 3.6 and 4.4 |
-| `partC_subgroups.py` | `bcn_gap_by_class.csv` | 12 |
-| | `isic2018_gain_by_source.csv`, `isic2018_recall_by_source.csv` | 13, S16 |
-| | `melanoma_operating_points.csv` | 14 |
-| | `class_mix_standardised.csv` | S13 |
-| | `bcn_scc_sensitivity.csv`, `bcn_akiec_subtype_predictions.csv` | S14, S15 |
-| `dupcheck_sensitivity.py` | `paper_results/near_duplicate_check/analysis/` | S17 |
-| `lesion_metadata_summary.py` (needs two public metadata files, see Data) | `lesion_metadata_summary.csv`, `isic2018_diagnosis_confirmation.csv` | S20; Section 2.5 |
+| `partC_subgroups.py` | `bcn_gap_by_class.csv` | 13 |
+| | `isic2018_gain_by_source.csv`, `isic2018_recall_by_source.csv` | 14, S18 |
+| | `melanoma_operating_points.csv` | 15 |
+| | `class_mix_standardised.csv` | S14 |
+| | `bcn_scc_sensitivity.csv`, `bcn_akiec_subtype_predictions.csv` | S15, S16 |
+| `partC_control_runs.py` | `partC_control_arms.csv`, `partC_control_differences.csv` | 12, S13, S17 |
+| `dupcheck_sensitivity.py` | `paper_results/near_duplicate_check/analysis/` | S19 |
+| `lesion_metadata_summary.py` (needs two public metadata files, see Data) | `lesion_metadata_summary.csv`, `isic2018_diagnosis_confirmation.csv` | S22; Section 2.5 |
 
-**Method.** The resampling unit is the test lesion: 10,000 bootstrap samples, all photos of a drawn lesion stay together. Inside a sample, the metric of an arm is the mean over its training seeds. Paired comparisons use the same resampled lesions. Holm correction covers one family of 39 accuracy comparisons (15 read-out and training-mode comparisons, 12 between training datasets, 12 ablations); the 39 macro-F1 comparisons form a second family. `partB_robustness.py` also resamples training seeds and lesions together. The one-photo baseline is the expected accuracy of one randomly chosen photo: for each lesion, the share of its photos that are classified correctly.
+**Method.** The resampling unit is the test lesion: 10,000 bootstrap samples, all photos of a drawn lesion stay together. Inside a sample, the metric of an arm is the mean over its training seeds. Paired comparisons use the same resampled lesions. The comparisons with the two control settings are exploratory and outside the Holm families. Holm correction covers one family of 39 accuracy comparisons (15 read-out and training-mode comparisons, 12 between training datasets, 12 ablations); the 39 macro-F1 comparisons form a second family. `partB_robustness.py` also resamples training seeds and lesions together. The one-photo baseline is the expected accuracy of one randomly chosen photo: for each lesion, the share of its photos that are classified correctly.
 
 ## Files with predictions
 
@@ -91,7 +93,7 @@ The scripts take a few minutes in total. They use the random seed 20261209 and r
 | `paper_results/predictions_partA/logged_metrics.csv` | metrics from the training log for DenseNet-121 (both splits) and ConvNeXt-S (split A2), for which no per-photo file is available |
 | `paper_results/near_duplicate_check/kaggle_output/` | output of the near-duplicate search |
 
-Arms: `main` multi-photo model, `base` single-photo model, `nocons` no consistency loss, `nodrop` no photo dropout, `hamonly` and `bcnonly` one training dataset (Table 5). The class order is akiec, bcc, bkl, df, mel, nv, vasc.
+Arms: `main` multi-photo model, `base` single-photo model, `nocons` no consistency loss, `nodrop` no photo dropout, `hamonly` and `bcnonly` one training dataset, `size` both datasets with a training set of the size of HAM10000, `noscc` both datasets without squamous cell carcinoma in training and validation (Table 5). The class order is akiec, bcc, bkl, df, mel, nv, vasc.
 
 Arrays in the Part B and C files: `keys` (lesion), `y` (class), `n_photos`; per lesion `P_avg` (simple average), `P_attn` (attention head), `P_first` (one photo drawn with a fixed generator), `P_max` (maximum over photos), `P_vote` (majority vote), `disagree` (mean KL divergence between the photo predictions and their average); per photo `P_photo`, `photo_lesion` (row of the lesion), `photo_index` (position in the image table of the run), `attn_weight`, `y_photo`.
 
@@ -102,7 +104,8 @@ Arrays in the Part B and C files: `keys` (lesion), `y` (class), `n_photos`; per 
 | `splits/ham10000_splits_A2_B.csv` | `image_id, lesion_id, dx, splitA2, splitB` | HAM10000 splits of Part A (Table 2) |
 | `splits/partB_splits.csv` | `src, image_id, lesion, dx, split` | Parts B and C: HAM10000 (split B), BCN20000 and ISIC 2018 photos |
 | `splits/isic2018_test_images.csv` | `image_id, lesion, dx, source` | the 1,511 ISIC 2018 test photos used, with image source |
-| `splits/bcn20000_akiec_subtypes.csv` | `image_id, lesion, split, subtype` | actinic keratosis (AK), squamous cell carcinoma (SCC) or unknown, for the BCN20000 photos in the class akiec |
+| `splits/bcn20000_akiec_subtypes.csv` | `image_id, lesion, split, subtype` | actinic keratosis (AK) or squamous cell carcinoma (SCC), for the BCN20000 photos in the class akiec |
+| `splits/size_matched_train_s{0,1,2}.csv` | `src, image_id, lesion, dx` | training photos of the `size` runs, one subset per seed (2,668 lesions from each dataset, 7,149 photos) |
 
 ## Data
 
@@ -121,8 +124,8 @@ BCN20000 labels are mapped to the seven HAM10000 classes as in Table 3 (`bcn_cla
 ```bash
 # recreate the split files from the raw datasets and compare them with splits/ (written to splits_check/)
 python scripts/make_splits.py --ham-dir data/HAM10000 --bcn-dir data/BCN20000 --isic2018-dir data/ISIC2018_Task3_Test
-# recreate the AK/SCC subtypes from the ISIC 2019 training ground truth
-python scripts/bcn_akiec_subtypes.py --isic2019-gt data/ISIC2019/ISIC_2019_Training_GroundTruth.csv --out splits_check/bcn20000_akiec_subtypes.csv
+# recreate the AK/SCC subtypes from the ISIC Archive metadata table of BCN20000
+python scripts/bcn_akiec_subtypes.py --bcn-csv data/BCN20000/metadata_bcn20000.csv --out splits_check/bcn20000_akiec_subtypes.csv
 # age, sex and type of diagnosis confirmation of the lesions
 python scripts/lesion_metadata_summary.py --isic2019-meta data/ISIC2019/ISIC_2019_Training_Metadata.csv \
     --isic2018-gt data/ISIC2018_Task3_Test/ISIC2018_Task3_Test_GroundTruth.csv
@@ -143,6 +146,7 @@ done
 # GCAF-DermNet ablations (Table S9): --model gcaf_fixed_gate and --model gcaf_no_xattn, --split B, seeds 0-2
 
 # Parts B and C (Table 5): main and base with seeds 0-4, hamonly and bcnonly with seeds 0-2, nocons and nodrop with seeds 0-1
+# control settings (size, noscc; seeds 0-2): original_runs/35_phase3b_control_runs_size_matched_no_scc.py, MODE = 'size' or 'noscc'
 python scripts/train_multiphoto.py --arm main --seed 0 --ham-dir data/HAM10000 --bcn-dir data/BCN20000 \
     --isic2018-dir data/ISIC2018_Task3_Test
 ```

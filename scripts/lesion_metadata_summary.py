@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Age, sex and type of diagnosis confirmation of the lesions (Section 2.5, Table S20).
+"""Age, sex and type of diagnosis confirmation of the lesions (Section 2.5, Table S22).
 
 Sources, both public and not redistributed here:
     --isic2019-meta   ISIC_2019_Training_Metadata.csv (image, age_approx, sex): covers all HAM10000 photos and the BCN20000 photos of the

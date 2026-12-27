@@ -19,6 +19,7 @@ These are the scripts that produced the results of the paper, unchanged, as they
 | `32_phase3b_panderm_finetune_benchmark.py` | PanDerm-B, 224 px (both splits) and 384 px (split B) |
 | `33_gcaf_ablation_gate_crossattn.py` | GCAF ablation: gate fixed at 50/50, no cross-attention |
 | `34_phase3b_multiphoto_lesion_model.py` | all runs of Parts B and C: `main`, `base`, `nocons`, `nodrop`, `hamonly`, `bcnonly` |
+| `35_phase3b_control_runs_size_matched_no_scc.py` | the two control settings of Part C: `size` (`MODE = 'size'`) and `noscc` (`MODE = 'noscc'`), seeds 0-2, settings of `main` |
 
 Settings of script 34 for the arms of Table 5:
 

@@ -4,8 +4,8 @@ Part C: who gains from the second training dataset, the squamous cell carcinoma 
 1. ISIC 2018 lesions by image source: per-class recall, and a direct test of whether the gain from adding BCN20000 is larger
    on the 316 external lesions (centres in Turkey, New Zealand, Sweden and Argentina) than on the HAM10000-source lesions.
 2. BCN20000 test: exact contribution of every true class to the accuracy gap between the HAM10000-only and combined models.
-3. BCN20000 test without SCC. The subtype (AK or SCC) of akiec photos is known for the photos in the published ISIC 2019
-   training partition (splits/bcn20000_akiec_subtypes.csv); lesions with no photo there have an unknown subtype.
+3. BCN20000 test without SCC. The subtype (AK or SCC) of the akiec photos comes from the ISIC Archive metadata table of
+   BCN20000 (splits/bcn20000_akiec_subtypes.csv).
 4. Melanoma sensitivity and specificity at a threshold fixed on validation lesions (90% validation sensitivity).
 5. How much of a drop in accuracy between two groups of lesions follows from their class mix: the per-class recall on the first
    group is averaged with the class shares of the second group.
@@ -23,8 +23,8 @@ os.chdir(ROOT)
 import numpy as np, pandas as pd
 OUT = 'paper_results/stats'; K = 7; B = 10000; SETS = ['ham_test', 'bcn_test', 'isic2018']
 CL = ['akiec', 'bcc', 'bkl', 'df', 'mel', 'nv', 'vasc']; CI = {c: i for i, c in enumerate(CL)}; MEL = CI['mel']
-SEEDS = {'main': [0,1,2,3,4], 'base': [0,1,2,3,4], 'hamonly': [0,1,2], 'bcnonly': [0,1,2]}
-NAME = {'main': 'Multi-photo model, both datasets', 'base': 'Single-photo model, both datasets', 'hamonly': 'HAM10000 only', 'bcnonly': 'BCN20000 only'}
+SEEDS = {'main': [0,1,2,3,4], 'base': [0,1,2,3,4], 'hamonly': [0,1,2], 'bcnonly': [0,1,2], 'noscc': [0,1,2]}
+NAME = {'main': 'Multi-photo model, both datasets', 'base': 'Single-photo model, both datasets', 'hamonly': 'HAM10000 only', 'bcnonly': 'BCN20000 only', 'noscc': 'Both datasets, no SCC in training'}
 RD = {'attention': 'P_attn', 'average': 'P_avg'}
 Z = {(r, sd, s): dict(np.load(f'paper_results/predictions/{r}_s{sd}_{s}.npz', allow_pickle=True)) for r in SEEDS for sd in SEEDS[r] for s in SETS}
 Y = {s: Z[('main', 0, s)]['y'] for s in SETS}; KEYS = {s: Z[('main', 0, s)]['keys'] for s in SETS}
@@ -74,10 +74,10 @@ for rd in RD:
 G = pd.DataFrame(rows); G.round(6).to_csv(f'{OUT}/bcn_gap_by_class.csv', index=False); print('\n2. BCN20000 gap by true class (points of accuracy)'); print(G.round(2).to_string(index=False))
 
 # ---------- 3. SCC
-sub = pd.read_csv('splits/bcn20000_akiec_subtypes.csv'); les = sub.groupby('lesion').subtype.agg(lambda v: 'SCC' if (v == 'SCC').any() else 'AK' if (v == 'AK').any() else 'unknown')
+sub = pd.read_csv('splits/bcn20000_akiec_subtypes.csv'); les = sub.groupby('lesion').subtype.first()
 print('\n3. akiec photos by subtype and split'); print(pd.crosstab(sub.split, sub.subtype, margins=True)); st = sub.drop_duplicates('lesion').set_index('lesion').split; print(pd.crosstab(st, les.reindex(st.index), margins=True))
 t = np.array([les.get(k, '') if yy == CI['akiec'] else '' for k, yy in zip(KEYS[s], y)])
-CASES = {'all lesions': np.ones(n, bool), 'without known SCC lesions': t != 'SCC', 'without SCC and unknown-subtype lesions': ~np.isin(t, ['SCC', 'unknown']), 'without all akiec lesions': y != CI['akiec']}; rows = []
+CASES = {'all lesions': np.ones(n, bool), 'without SCC lesions': t != 'SCC', 'without all akiec lesions': y != CI['akiec']}; rows = []
 for nm, m in CASES.items():
     w = weights(int(m.sum()), np.random.default_rng(20261209))
     for rd in RD:
@@ -87,9 +87,9 @@ for nm, m in CASES.items():
         d = 100 * (corr[('main', rd, s)] - corr[('hamonly', rd, s)])[m]; b = (w @ d) / w.sum(1); row.update(both_minus_ham=d.mean(), ci_lo=ci(b)[0], ci_hi=ci(b)[1], p_boot=pval(b)); rows.append(row)
 S = pd.DataFrame(rows); S.round(6).to_csv(f'{OUT}/bcn_scc_sensitivity.csv', index=False); print(S.round(2).to_string(index=False))
 rows = []
-for r in ('main', 'hamonly', 'bcnonly'):
+for r in ('main', 'hamonly', 'bcnonly', 'noscc'):
     for rd in RD:
-        for g_ in ('AK', 'SCC', 'unknown'):
+        for g_ in ('AK', 'SCC'):
             m = t == g_; q = np.mean([np.bincount(pred[(r, rd, sd, s)][m], minlength=K) for sd in SEEDS[r]], 0) / m.sum() * 100; rows.append(dict(model=NAME[r], read_out=rd, subtype=g_, lesions=int(m.sum()), **{f'called_{c}': q[i] for i, c in enumerate(CL)}))
 P = pd.DataFrame(rows); P.round(6).to_csv(f'{OUT}/bcn_akiec_subtype_predictions.csv', index=False); print(P[P.read_out == 'average'].round(1).to_string(index=False))
 
